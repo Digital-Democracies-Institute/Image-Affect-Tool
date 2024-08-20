@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload Video</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+    integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
+    crossorigin="anonymous"></script>
+
+<style>
+body {
+    background-color: black;
+    color: white;
+    font-weight: lighter;
+}
+
+#progress-bar-wrapper {
+    visibility: hidden;
+}
+</style>
+
+</head>
+<body>
+    <div class="py-5 container">
+    <h1>Welcome, {{ username }}!</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div id="progress-bar-wrapper" class="progress" role="progressbar" aria-label="Basic example" aria-valuenow="75" aria-valuemin="0"
+            aria-valuemax="100">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="progress-bar-message" class="py-3">Upload a video (maximum size: 100MB)</div>
+        <button  id="progress-bar-trigger" type="submit" class="btn btn-outline-light" disabled>Upload</button>
+
+    </form>
+    </div>
+    <script>
+            var barWrapper = document.getElementById('progress-bar-wrapper');
+            var upload = document.getElementById('id_video');
+
+            function updateProgress(progressBarElement, progressBarMessageElement, progress) {                                
+                progressBarElement.style.width = progress.percent + "%";
+                progressBarMessageElement.innerHTML = progress.current + ' of ' + progress.total + ' processed.';
+            }
+            var trigger = document.getElementById('progress-bar-trigger');
+            
+            upload.addEventListener('change', function (e) {
+                trigger.disabled = false;
+            });
+
+            trigger.addEventListener('click', function (e) {
+                barWrapper.style.visibility = 'visible';
+                var bar = document.getElementById('progress-bar');
+                var barMessage = document.getElementById("progress-bar-message");
+                
+                for (var i = 0; i < 11; i++) {
+                    setTimeout(updateProgress, 500 * i, bar, barMessage, {
+                        percent: 10 * i,
+                        current: 10 * i,
+                        total: 100
+                    })
+                }
+            })
+
+    </script>
+</body>
+</html>
