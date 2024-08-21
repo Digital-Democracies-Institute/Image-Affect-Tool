@@ -38,7 +38,7 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 DEBUG = True
 
 ALLOWED_HOSTS = ['image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
-
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
