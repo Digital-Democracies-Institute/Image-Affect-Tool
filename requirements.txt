@@ -91,6 +91,7 @@ PyYAML
 psycopg2-binary
 requests
 rich
+setuptools>=67
 s3transfer
 scipy
 shapely
