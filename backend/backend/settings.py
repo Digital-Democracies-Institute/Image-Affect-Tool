@@ -39,6 +39,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
 
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1073741824 # 1GB
+
 # Application definition
 
 INSTALLED_APPS = [
