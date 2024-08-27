@@ -33,14 +33,15 @@ def upload_video(request):
     return render(request, 'instagram_scroll/upload_video.html', {'form': form, 'username': username})
 
 
+def load_home(request):
+    return render(request, 'instagram_scroll/index.html')
+
 def upload_success(request):
     return render(request, 'instagram_scroll/upload_success.html')
-
 
 def task_history(request):
     tasks = TaskMetadata.objects.all().order_by('-created_at')
     return render(request, 'instagram_scroll/task_history.html', {'tasks': tasks})
-
 
 def task_in_progress(request):
     tasks = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')

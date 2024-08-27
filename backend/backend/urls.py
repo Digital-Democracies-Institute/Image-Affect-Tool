@@ -21,5 +21,5 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-        path('instagram_scroll/', include('instagram_scroll.urls')),
+    path('instagram_scroll/', include('instagram_scroll.urls')),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

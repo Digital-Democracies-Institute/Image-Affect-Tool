@@ -5,11 +5,21 @@
 NOTE: Docker Desktop must already be running, download here for your OS of choice: https://www.docker.com/products/docker-desktop/
 
 In directory root (i.e. df-digital-tool-containers/), assuming no existing Images of this repo have been pulled, run:
-```docker-compose build ```
+```docker-compose build```
 ```docker-compose up```
 
+If there is a container running, open a new Terminal window and run:
 
-## Run without Docker
+```docker-compose kill``` 
+```docker-compose down```
+
+Then run the ```docker-compose build``` and ```docker-compose up``` commands again.
+
+Once the containers are up and operational, you will need to navigate to: 
+http://localhost/ and then to the app directory, i.e. instagram_scroll/
+http://localhost/instagram_scroll/
+
+## Run without Docker: For Development
 ### The server terminal:
 
 ```source venv/bin/activate```
@@ -24,6 +34,8 @@ In directory root (i.e. df-digital-tool-containers/), assuming no existing Image
 
 ### Celery terminal: 
 
+Open a new Terminal window and run: 
+
 ```source venv/bin/activate```
 
 ```cd backend/```
@@ -31,5 +43,5 @@ In directory root (i.e. df-digital-tool-containers/), assuming no existing Image
 ```export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES```
 ```python3 -m celery -A backend worker -l info```
 
-Navigate to i.e. http://127.0.0.1:8050/instagram_scroll/Upload/ 
+Navigate to i.e. http://127.0.0.1:8050/instagram_scroll/
 You should see the Upload UI
