@@ -45,7 +45,7 @@ db_name = os.getenv('db_name')
 db_host = os.getenv('db_host')
 port = os.getenv('port')
 
-
+print(db_username)
 
 @shared_task(bind=True)
 def process_video(self, file_path, username):

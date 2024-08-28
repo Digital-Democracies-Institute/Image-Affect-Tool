@@ -14,7 +14,10 @@ from pathlib import Path
 import os
 #BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_DIR = Path(__file__).resolve().parent.parent
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media') 
+#MEDIA_ROOT = os.path.join(BASE_DIR, 'media') 
+#MEDIA_ROOT = '/app/backend/media'
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', os.path.join(BASE_DIR, 'media'))
+MEDIA_URL = '/media/'
 
 IS_PRODUCTION = os.getenv('IS_PRODUCTION', 'False') == 'False'
 
