@@ -4,6 +4,8 @@
 
 NOTE: Docker Desktop must already be running, download here for your OS of choice: https://www.docker.com/products/docker-desktop/
 
+Place a `.env` file in the directory root.
+
 In directory root (i.e. df-digital-tool-containers/), assuming no existing Images of this repo have been pulled, run:
 ```docker-compose build```
 ```docker-compose up```
