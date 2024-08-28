@@ -50,6 +50,10 @@ port = os.getenv('port')
 @shared_task(bind=True)
 def process_video(self, file_path, username):
     # Save the uploaded file locally for processing
+    print(f"Received file path: {file_path}")
+    print(f"Current working directory: {os.getcwd()}")
+    print(f"Contents of current directory: {os.listdir('.')}")
+    print(f"Contents of /app/backend/media: {os.listdir('/app/backend/media')}")
 
     task_id = self.request.id
     print('processing for',username )
@@ -87,7 +91,8 @@ def process_video(self, file_path, username):
     ])
 
     # Directory setup
-    curr_dir = os.getcwd()
+    #curr_dir = os.getcwd()
+    curr_dir = '/app/backend/media'
     print(curr_dir)
     frames_folder = os.path.join(curr_dir, f"frames_{task_id}")
     images_folder = os.path.join(curr_dir, f"images_{task_id}")
@@ -234,164 +239,6 @@ def process_video(self, file_path, username):
     # save all videos from june 6th workshop as more examples to use for further improvements
     #media_folder = os.path.join(curr_dir, "media")
     #shutil.rmtree(media_folder)
-
-
-
-@shared_task
-def download_and_process_video(filename):
-    base_url = "https://object-arbutus.cloud.computecanada.ca/rpp_whkchun_stream1/personaAgnosticScraper_TestRecordings/"
-    file_url = f"{base_url}{filename}.mp4"
-    local_video_path = f"{filename}.mp4"
-
-    response = requests.get(file_url)
-    with open(local_video_path, 'wb') as f:
-        f.write(response.content)
-    
-    print(f"Downloaded {local_video_path}")
-
-    # Initialize the pretrained ResNet model
-    model = resnet50(pretrained=True)
-    model.eval()  # Set the model to evaluation mode
-    model = torch.nn.Sequential(*(list(model.children())[:-1]))
-
-    preprocess = transforms.Compose([
-        transforms.Resize(256),
-        transforms.CenterCrop(224),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-    ])
-
-    # Directory setup
-    curr_dir = os.getcwd()
-    frames_folder = os.path.join(curr_dir, "frames")
-    images_folder = os.path.join(curr_dir, "images")
-    os.makedirs(frames_folder, exist_ok=True)
-    os.makedirs(images_folder, exist_ok=True)
-
-    # print("printing the output folder: " + output_folder)
-    # print(images_folder)
-
-    # Extract frames from video
-    extract_frames(local_video_path, frames_folder, frame_rate=10)
-
-    file_list = os.listdir(frames_folder)
-
-    print(f"printing file list length: {len(file_list)}")
-
-    gray_images = []
-    images = []
-    for file in file_list:
-        # print(f"filename {file}")
-        if "jpg" in file or "JPG" in file or "png" in file or "PNG" in file:
-            img = cv2.imread(frames_folder + '/' + file, cv2.IMREAD_GRAYSCALE)
-            gray_images.append(img)
-            img = cv2.imread(frames_folder + '/'+ file)
-            images.append(img)
-
-    img_bin = []
-
-    for image in gray_images:
-        blur = cv2.GaussianBlur(image,(7,7),0)
-        #grab each image based on threshold
-        t_img = cv2.adaptiveThreshold(blur, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 21 , 9)
-        img_bin.append(t_img)
-
-    #      Creating Crops
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - Creating Crops")
-
-    image_paths = glob.glob('*.png')
-
-    cropped_folder = os.path.join(curr_dir, "cropped")
-    os.makedirs(cropped_folder, exist_ok=True)
-
-    # cropped_images = []
-
-    # for i, img_path in enumerate(image_paths):  
-    for i, img in enumerate(images):
-        # Read the image
-        # img = cv2.imread(img_path)
-        
-        # Find the top and bottom edges of the non-black area
-        top_edge, bottom_edge = find_image_boundaries(img,light_background=False)
-        
-        # Crop the image using the identified edges
-        cropped_img = img[top_edge:bottom_edge + 1, :]
-        
-        # Save or process the cropped image
-        cv2.imwrite(f'{cropped_folder}/cropped_image_{i+1}.png', cropped_img)
-        # cropped_images.append(cropped_img)
-
-    cropped_image_paths = glob.glob(f'{cropped_folder}/cropped_*.png')
-
-    #      First-pass Filtering via Hasing for Cheap Duplication Removal
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - First-pass filtering for duplication removal")
-
-    image_hashes = {}
-    for img_path in cropped_image_paths:
-        hash = calculate_image_hash(img_path)
-        if hash in image_hashes:
-            image_hashes[hash].append(img_path)
-        else:
-            image_hashes[hash] = [img_path]
-
-    for hash_value, paths in image_hashes.items():
-        if len(paths) > 1:
-            # Keep the first path and remove the rest
-            for path_to_delete in paths[1:]:
-                try:
-                    os.remove(path_to_delete)
-                    print(f"Deleted {path_to_delete}")
-                except OSError as e:
-                    print(f"Error deleting {path_to_delete}: {e.strerror}")
-
-    #      Deleting images that are too small (mistaken crops)
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - Deleting images that are too small")
-    cropped_image_paths_2nd_iteration = glob.glob(f'{cropped_folder}/cropped_*.png')
-
-    for img_path in cropped_image_paths_2nd_iteration:
-        # Load the image using OpenCV
-        img = cv2.imread(img_path)
-            
-        # Check if the image was successfully loaded
-        if img is None:
-            raise FileNotFoundError(f"Could not load image {img_path}")
-            
-        # Get image dimensions
-        height, width = img.shape[:2]
-            
-        # Calculate the area
-        area = width * height
-        
-        # Check if the area is less than or equal to 800000 pixels
-        if area <= 800000:
-            # If yes, delete the file
-            os.remove(img_path)
-            print(f"Deleted {img_path} as its area ({area} pixels) is less than or equal to 800000 pixels.")
-            
-    #     Calculating similarity between images for video versus image detection (for gif creation)
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - Calculating similarity between images")
-
-    cropped_image_paths_3rd_iteration = glob.glob(f'{cropped_folder}/cropped_*.png')
-    sorted_image_files = sorted(cropped_image_paths_3rd_iteration, key=extract_number_c)
-
-    similarities = calculate_similarities_for_pairs(sorted_image_files, model, preprocess)
-    image_groups = group_images_by_similarity(sorted_image_files, similarities)
-
-    #      Using the ordered image clumps to create GIFs if size >3, otherwise save as png
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - Saving PNGs and GIFs")
-    # output_folder = images_folder
-    final_image_list = []
-    process_image_groups(image_groups, images_folder, final_image_list)
-
-    print(f"{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - Done")
-    
-    print(f"Downloaded and processed {filename}.mp4")
-
-    ## Cleanup
-    shutil.rmtree(cropped_folder)
-    shutil.rmtree(frames_folder)
-    shutil.rmtree(images_folder)
-
 
 
 

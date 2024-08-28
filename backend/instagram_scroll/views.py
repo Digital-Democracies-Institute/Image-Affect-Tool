@@ -1,19 +1,15 @@
 
 from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import default_storage
 from django.conf import settings
 from django.shortcuts import render, redirect
 
 from django.http import JsonResponse
-from .tasks import download_and_process_video
 
 from .forms import VideoUploadForm
 from .tasks import process_video
 from .models import TaskMetadata
-
-
-def trigger_task(request, filename):
-    download_and_process_video.delay(filename)
-    return JsonResponse({'status': 'Task has been queued'})
+import os
 
 
 def upload_video(request):
@@ -24,10 +20,13 @@ def upload_video(request):
             video = request.FILES['video']
             fs = FileSystemStorage(location=settings.MEDIA_ROOT)
             filename = fs.save(video.name, video)
-            file_path = fs.path(filename)
-
-            process_video.delay(file_path,username)  # Send the path to the Celery task
-            return redirect('task_history')  # Redirect after post
+            full_file_path = os.path.join(settings.MEDIA_ROOT, filename)
+            print(f"File saved at: {full_file_path}")  # Debug print
+            print(f"File exists: {os.path.exists(full_file_path)}")
+            print(f"File size: {os.path.getsize(full_file_path)}")
+            print(f"Contents of MEDIA_ROOT: {os.listdir(settings.MEDIA_ROOT)}")
+            process_video.delay(full_file_path, username)
+            return redirect('task_history')
     else:
         form = VideoUploadForm()
     return render(request, 'instagram_scroll/upload_video.html', {'form': form, 'username': username})
