@@ -1,26 +1,26 @@
 from django.contrib.auth.forms import UserCreationForm
-from django.urls import reverse_lazy
-from django.views import generic
+from django import forms
 from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate
 from django.contrib import messages
 
-class SignUpView(generic.CreateView):
-    form_class = UserCreationForm
-    success_url = reverse_lazy('login')
-    template_name = 'registration/signup.html'
+class CustomUserCreationForm(UserCreationForm):
+    request_reason = forms.CharField(widget=forms.Textarea, required=True, help_text="Please explain why you'd like to join the beta.")
+
+    class Meta(UserCreationForm.Meta):
+        fields = UserCreationForm.Meta.fields + ('email', 'request_reason')
 
 def register(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            raw_password = form.cleaned_data.get('password1')
-            user = authenticate(username=username, password=raw_password)
-            login(request, user)
-            messages.success(request, f'Account created for {username}. Please wait for admin approval.')
-            return redirect('index_loaded')
+            user = form.save(commit=False)
+            user.is_active = False  # Set user as inactive by default
+            user.save()
+            messages.success(request, 'Your account has been created and is pending approval. We will notify you once it\'s activated.')
+            return redirect('approval_pending')
     else:
-        form = UserCreationForm()
-    return render(request, 'registration/signup.html', {'form': form})
+        form = CustomUserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})
+
+def approval_pending(request):
+    return render(request, 'registration/approval_pending.html')
