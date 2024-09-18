@@ -13,6 +13,15 @@ from .tasks import process_video
 from .models import TaskMetadata
 import os
 
+from .serializers import UserSerializer, TaskMetadataSerializer
+
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
+
 @login_required
 def upload_video(request):
     username = request.GET.get('user', 'demo')
@@ -50,3 +59,58 @@ def task_history(request):
 def task_in_progress(request):
     tasks = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')
     return render(request, 'instagram_scroll/task_in_progress.html', {'tasks': tasks})
+
+
+class RegisterAPI(generics.GenericAPIView):
+    serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        user.is_active = False  # Set user as inactive by default
+        user.save()
+        return Response({
+            "user": UserSerializer(user, context=self.get_serializer_context()).data,
+            "message": "User registered successfully. Please wait for account approval."
+        })
+
+class LoginAPI(ObtainAuthToken):
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        if not user.is_active:
+            return Response({"error": "Account is not active"}, status=status.HTTP_403_FORBIDDEN)
+        token, created = Token.objects.get_or_create(user=user)
+        return Response({
+            'token': token.key,
+            'user_id': user.pk,
+            'email': user.email
+        })
+
+
+class UploadVideoAPI(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+
+    def post(self, request, *args, **kwargs):
+        video_file = request.data.get('video')
+        if not video_file:
+            return Response({'error': 'No video file provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+        fs = FileSystemStorage(location=settings.MEDIA_ROOT)
+        filename = fs.save(video_file.name, video_file)
+        full_file_path = os.path.join(settings.MEDIA_ROOT, filename)
+
+        process_video.delay(full_file_path, request.user.username)
+
+        return Response({'message': 'Video uploaded and processing started'}, status=status.HTTP_202_ACCEPTED)
+
+class TaskHistoryAPI(generics.ListAPIView):
+    serializer_class = TaskMetadataSerializer
+    queryset = TaskMetadata.objects.all().order_by('-created_at')
+
+class TaskInProgressAPI(generics.ListAPIView):
+    serializer_class = TaskMetadataSerializer
+    queryset = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')

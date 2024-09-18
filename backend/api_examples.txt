@@ -1,0 +1,26 @@
+curl -X POST http://127.0.0.1/instagram_scroll/api/register/ \
+     -H "Content-Type: application/json" \
+     -d '{
+         "username": "newuser",
+         "email": "newuser@example.com",
+         "password": "securepassword123",
+         "request_reason": "I would like to test the beta version of your application."
+     }'
+
+curl -X POST http://127.0.0.1/instagram_scroll/api/login/ \
+     -H "Content-Type: application/json" \
+     -d '{
+         "username": "newuser",
+         "password": "securepassword123"
+     }'
+
+curl -X POST http://127.0.0.1/instagram_scroll/api/upload/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE" \
+     -F "video=@/path/to/your/video.mp4"
+
+curl -X GET http://127.0.0.1/instagram_scroll/api/history/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+curl -X GET http://127.0.0.1/instagram_scroll/api/in_progress/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+

@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import load_home, upload_video, upload_success, task_history, task_in_progress
+from .views import load_home, upload_video, upload_success, task_history, task_in_progress, RegisterAPI, LoginAPI, UploadVideoAPI, TaskHistoryAPI, TaskInProgressAPI
 
 from django.contrib.auth import views as auth_views
 from .auth_views import register, approval_pending
@@ -14,4 +14,10 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('register/', register, name='register'),
     path('approval-pending/', approval_pending, name='approval_pending'),
+
+    path('api/register/', RegisterAPI.as_view(), name='api_register'),
+    path('api/login/', LoginAPI.as_view(), name='api_login'),
+    path('api/upload/', UploadVideoAPI.as_view(), name='api_upload_video'),
+    path('api/history/', TaskHistoryAPI.as_view(), name='api_task_history'),
+    path('api/in_progress/', TaskInProgressAPI.as_view(), name='api_task_in_progress'),
 ]
