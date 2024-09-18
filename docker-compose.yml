@@ -43,6 +43,9 @@ services:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: postgres
             POSTGRES_PORT: 5432
+            DJANGO_SUPERUSER_USERNAME: "${DJANGO_SUPERUSER_USERNAME}"
+            DJANGO_SUPERUSER_PASSWORD: "${DJANGO_SUPERUSER_PASSWORD}"
+            DJANGO_SUPERUSER_EMAIL: "${DJANGO_SUPERUSER_EMAIL}"
             MEDIA_ROOT: /app/backend/media
         networks:
             - app-network 
