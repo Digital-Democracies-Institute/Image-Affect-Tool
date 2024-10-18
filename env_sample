@@ -1,0 +1,15 @@
+aws_access_key_id = ''
+aws_secret_access_key = ''
+s3_bucket_name = ''
+aws_region_name = ''
+
+db_username = ''
+db_password = ''
+db_name = ''
+db_host = ''
+port = 
+
+
+DJANGO_SUPERUSER_USERNAME=""
+DJANGO_SUPERUSER_PASSWORD=""
+DJANGO_SUPERUSER_EMAIL=""
