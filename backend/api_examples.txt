@@ -14,6 +14,14 @@ curl -X POST http://127.0.0.1/instagram_scroll/api/login/ \
          "password": "securepassword123"
      }'
 
+curl -X POST http://127.0.0.1/instagram_scroll/api/change_password/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE" \
+     -H "Content-Type: application/json" \
+     -d '{
+         "old_password": "currentpassword",
+         "new_password": "newsecurepassword123"
+     }'
+
 curl -X POST http://127.0.0.1/instagram_scroll/api/upload/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE" \
      -F "video=@/path/to/your/video.mp4"

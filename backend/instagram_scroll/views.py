@@ -22,6 +22,9 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 
+from rest_framework.permissions import IsAuthenticated
+from .serializers import ChangePasswordSerializer
+
 @login_required
 def upload_video(request):
     username = request.GET.get('user', 'demo')
@@ -89,6 +92,28 @@ class LoginAPI(ObtainAuthToken):
             'user_id': user.pk,
             'email': user.email
         })
+    
+
+class ChangePasswordAPI(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        
+        user = request.user
+        old_password = serializer.validated_data['old_password']
+        new_password = serializer.validated_data['new_password']
+        
+        # Check if the old password is correct
+        if not user.check_password(old_password):
+            return Response({'old_password': ['Incorrect password.']}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Set the new password
+        user.set_password(new_password)
+        user.save()
+        
+        return Response({'detail': 'Password updated successfully'}, status=status.HTTP_200_OK)
 
 
 class UploadVideoAPI(APIView):
