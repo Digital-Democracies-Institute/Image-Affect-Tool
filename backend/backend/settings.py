@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "rest_framework",             # DRF 
     'rest_framework.authtoken',
     "instagram_scroll",           # new app
+    "image_affect", # new app
 ]
 
 REST_FRAMEWORK = {
