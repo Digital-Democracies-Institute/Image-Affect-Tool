@@ -2,7 +2,9 @@ import { combineReducers, createStore } from 'redux';
 import { persistStore, persistReducer } from 'redux-persist'
 import * as SecureStore from "expo-secure-store";
 import authReducer from './authSlice';
+import colorReducer from './colorSlice';
 import { configureStore } from '@reduxjs/toolkit';
+import colorSlice from './colorSlice';
 
 function defaultReplacer(key: string, replaceCharacter: string) {
   return key.replace(/[^a-z0-9.\-_]/gi, replaceCharacter);
@@ -29,9 +31,14 @@ const persistConfig = {
   storage: secureStorage,
 }
 
+const persistColorConfig = {
+  key: 'colors',
+  storage: secureStorage,
+}
 
 const rootReducer =  combineReducers({
   auth: persistReducer(persistConfig, authReducer ),
+  colors: persistReducer(persistColorConfig, colorReducer)
 });
 
 export const store = createStore(rootReducer);

@@ -1,18 +1,21 @@
 import Header from "@/components/Header/Header";
-import { useState, useEffect } from 'react';
-import { View, Image, Text } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { View, Image, Dimensions } from 'react-native';
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { styles } from "./styles";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import testImage from '@/assets/images/testImage.png';
 import EmotionPill from "@/components/EmotionPill/EmotionPill";
+import Circle from "@/components/Circle/Circle";
 
 export default function EvaluateScreen() {
-  const [images, setImages] = useState([]);
-  const [currImage, setCurrImage] = useState(0);
-  const [x0, setx0] = useState(0);
-  const [y0, sety0] = useState(0);
-  const [r, setR] = useState(0);
+
+  const x0 = Dimensions.get('screen').width / 2;
+  const y0 = Dimensions.get('screen').height / 4;
+  const r = Dimensions.get('window').width * .3;
+
+  const [emotions, setEmotions] = useState([]);
+    
   var affectList = ['Hopeful', 'Happy', 'Fearful', 'Bored', 'Sad', 'Disgusted', 'Angry', 'Interested']
   var granularAffects = [
       [
@@ -122,48 +125,20 @@ export default function EvaluateScreen() {
       ],
     ]
 
-  const handleCircleLayout = (event: any) => {
-    const { x, y, width, height } = event.nativeEvent.layout;
-    const centerX = x + width / 2;
-    const centerY = y + height / 2;
-
-    setx0(centerX);
-    sety0(centerY);
-    setR((width / 2));
-  };
-
-    var Emotions = []
-
-    for (let i = 1; i < 2; i++) {
-      let xOffset = 0;
-      let yOffset = 0;
-      // FIND BETTER WAY TO IMPLEMENT THIS
-      if (i == 2) {
-        xOffset = -40;
-        yOffset = 20;
-      } else if (i == 3) {
-        xOffset = -80;
-      } else if (i == 4) {
-        xOffset = -80;
-      } else if (i == 5) {
-        xOffset = -80;
-        yOffset = -20;
-      } else if (i == 6) {
-        yOffset = -40;
-        xOffset = -40;
-      } else if (i == 7) {
-        yOffset = -20;
-      }
-      const x = x0 + (r * Math.cos(2 * Math.PI * (i / 8))) + xOffset;
-      const y = y0 + (r * Math.sin(2 * Math.PI * (i / 8))) + yOffset;
-
-      const randomKey = Math.random() * 1000000;
-
-      Emotions.push(
-        <EmotionPill r={r} x0={x0} y0={y0} key={randomKey} word={affectList[i - 1]} color="rgb(157,246,76)" x={x} y={y} granularAffects={granularAffects[i - 1]} />
-      );
+  useEffect(() => {
+    if (emotions.length  > 0) {
+      return;
     }
-  
+    for (let i = 1; i < 9; i++) {
+      const x = x0 + ((r + 40) * Math.cos(2 * Math.PI * (i / 8)) - (Dimensions.get('window').width * .105));
+      const y = y0 + ((r + 40) * Math.sin(2 * Math.PI * (i / 8)) - (Dimensions.get('window').width * .035));
+
+      emotions.push(
+        <EmotionPill r={r} x0={x0} y0={y0} index={i - 1} word={affectList[i - 1]} x={x} y={y} granularAffects={granularAffects[i - 1]} />
+      );
+      setEmotions([...emotions]);
+    }
+  }, []);
   return (
       <>
           <Header />
@@ -175,11 +150,12 @@ export default function EvaluateScreen() {
               <FontAwesomeIcon icon={faChevronRight} color="gray" size={33} style={{justifyContent: 'flex-end'}}/>
           </View>
           <View style={styles.wheelContainer}>
-            
-              { Emotions }
-              <View style={styles.circle} onLayout={handleCircleLayout}>
-                  <Text style={styles.plusCenter}>+</Text>
+              <View style={{position: 'absolute', width: 5, height: 5, top: y0, left: x0,
+            backgroundColor: 'green'}}>
+
               </View>
+              { emotions }
+              <Circle />
           </View>
       </>
   );

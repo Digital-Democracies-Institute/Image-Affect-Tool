@@ -8,42 +8,20 @@ import Header from '@/components/Header/Header';
 import Button from '@/components/Button/Button';
 import { logout } from '@/features/authentication/authSlice';
 import { router } from 'expo-router';
+import { ScrollView } from 'react-native-gesture-handler';
+import ColorOption from '@/components/ColorOption/ColorOption';
 
 export default function Color() {
 
     const emotions = [
-        { 
-            emotion: 'Hopeful',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Happy',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Fearful',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Bored',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Sad',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Disgusted',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Angry',
-            color: '#FFFFFF',
-        }, 
-        { 
-            emotion: 'Interested',
-            color: '#FFFFFF',
-        }, 
+            'Hopeful',
+            'Happy',
+            'Fearful',
+            'Bored',
+            'Sad',
+            'Disgusted',
+            'Angry',
+            'Interested',
     ]
     return (
         <>
@@ -52,12 +30,7 @@ export default function Color() {
                 <Text style={styles.header}>Affect Colors</Text>
                 <View style={styles.colorList}>
                     {emotions.map((item, index) => (
-                        <View key={index} style={styles.colorRow}>
-                            <Text style={styles.emotion}>
-                                {item.emotion}
-                            </Text>
-                            <View style={[styles.circle, {backgroundColor: item.color}]} />
-                        </View>
+                        <ColorOption index={index} emotion={item} />
                     ))}
                 </View>
             </View>

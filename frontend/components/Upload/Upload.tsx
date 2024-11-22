@@ -1,13 +1,16 @@
 import { View, TouchableOpacity, Text } from 'react-native';
-import { ImageSourcePropType } from 'react-native/types';
 import { styles } from './styles';
 import { faUpload } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { useState } from 'react';
+import axios from 'axios';
 import * as ImagePicker from 'expo-image-picker';
+import { useSelector } from 'react-redux';
+import { selectAuth } from '@/features/authentication/authSlice';
+const formData = require('form-data');
 
 export default function Upload() {
-    const [image, setImage] = useState<string | null>(null);
+
+    const { token } = useSelector(selectAuth);
 
     const handlePress = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -16,11 +19,28 @@ export default function Upload() {
             quality: 1,
         });
 
-        console.log(result);
-        
-        if (!result.canceled) {
-            setImage(result.assets[0].uri);
+        if (result.canceled) {
+            return
         }
+
+        const form = new formData();
+        form.append('video', {
+            uri: result.assets[0].uri,
+            name: result.assets[0].fileName,
+            type: result.assets[0].type
+        });
+
+        const headers = {
+            Authorization: 'Token ' + token,
+        };
+        try { 
+            const res: any = await axios.post('http://127.0.0.1:8000/instagram_scroll/api/upload/', form, { headers })
+            if (res) {
+                console.log(res['message']);
+            }
+        } catch(e) {
+            console.error(e);
+        }        
     }
     return (
         <View>
@@ -29,6 +49,7 @@ export default function Upload() {
             </TouchableOpacity>
             <Text style={styles.uploadHeader}>
                 Upload a new screen recording
+                { token }
             </Text> 
         </View>
     );

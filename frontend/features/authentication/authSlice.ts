@@ -1,12 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { RootState } from './store';
 
-/* TODO
-* Change Redux storage to correctly reflect backend logic
-* Only store username, token, and maybe email?
-* Then update files that calls actions (signin & signup)
-*/
-
 interface authState {
   token: string;
   user_id: string;

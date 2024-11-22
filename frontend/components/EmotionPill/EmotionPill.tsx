@@ -1,42 +1,50 @@
 import { View, Text, PanResponder, Animated, Dimensions, StyleSheet } from 'react-native';
 import { useRef, useMemo, useState, useEffect} from 'react';
 import { styles } from './styles';
+import { useSelector, useDispatch } from 'react-redux';
+import { selectColors, setColorDistance } from '@/features/authentication/colorSlice';
+
 
 interface EmotionPillProps {
-  color: string;
   word: string;
   x: number;
   y: number;
-  key: number;
   x0: number;
   y0: number;
   r: number;
   granularAffects: [string];
+  index: number;
 }
 
-export default function EmotionPill({ color, word, x, y, key, x0, y0, r, granularAffects}: EmotionPillProps) {
+export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, index }: EmotionPillProps) {
 
   const pan = useRef(new Animated.ValueXY({ x: x, y: y})).current;
   const [currX, setCurrX] = useState(x);
   const [currY, setCurrY] = useState(y);
-  const [distance, setDistance] = useState(r + 30);
+  const [distance, setDistance] = useState(r);
   const [currWord, setCurrWord] = useState(word);
   const distances: [number] = useRef([]).current;
 
+  const { colors } = useSelector(selectColors);
+
+  const dispatch = useDispatch();
+
   useEffect(() => {
+    if (distances.length > 0) {
+      return;
+    }
     for (let i = granularAffects.length; i >= 0; i--) {
       distances.push(r * ((i) / granularAffects.length));
     }
+    console.log(distances);
   }, [])
 
   useEffect(() => {
-    setDistance(Math.sqrt(Math.pow(x0 - currX, 2) + Math.pow(y0 - currY, 2)));
+    setDistance(Math.sqrt(Math.pow(currX - x0, 2) + Math.pow(currY - y0, 2)));
   }, [currX, currY])
 
   useEffect(() => {
     for (let i = 0; i < granularAffects.length; i++) {
-      console.log(distance);
-      console.log(distances[0]);
       if (i == 0 && distances[0] <= distance) {
         setCurrWord(word);
         return;
@@ -49,6 +57,14 @@ export default function EmotionPill({ color, word, x, y, key, x0, y0, r, granula
     return;
   }, [distance]);
 
+  useEffect(() => {
+    const normDistance = distance / r;
+    const data = { 
+      index: index,
+      colorDistance: normDistance,
+    }
+    dispatch(setColorDistance(data));
+  }, [distance]);
 
   const hwidth = Dimensions.get('screen').width - 80;
   const fheight = (Dimensions.get('screen').height / 2);
@@ -63,8 +79,8 @@ export default function EmotionPill({ color, word, x, y, key, x0, y0, r, granula
       },
       onPanResponderMove: (event, gestureState) => {
         pan.setValue({ x: gestureState.dx, y: gestureState.dy});
-        setCurrX(event.nativeEvent.pageX);
-        setCurrY(event.nativeEvent.pageY - fheight);
+        setCurrX(event.nativeEvent.pageX - (Dimensions.get('window').width * .105));
+        setCurrY(event.nativeEvent.pageY - fheight - (Dimensions.get('window').width * .035));
       },
       onPanResponderRelease: () => {
         pan.flattenOffset();
@@ -75,8 +91,8 @@ export default function EmotionPill({ color, word, x, y, key, x0, y0, r, granula
     <Animated.View
       style={StyleSheet.flatten([{
         position: 'absolute',
-        top: x,
-        left: y,
+        top: y,
+        left: x,
         zIndex: 3,
         
       }, 
@@ -85,9 +101,9 @@ export default function EmotionPill({ color, word, x, y, key, x0, y0, r, granula
         left: translateX,
       }])}
       {...panResponder.panHandlers}
-      key={key}
+      key={index}
     >
-      <View style={[styles.pillContainer, { backgroundColor: color }]}>
+      <View style={[styles.pillContainer, { backgroundColor: colors[index] }]}>
         <Text style={styles.pillText}>{currWord}</Text>
       </View>
     </Animated.View>
