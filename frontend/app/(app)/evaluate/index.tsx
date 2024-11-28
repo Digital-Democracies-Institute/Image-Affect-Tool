@@ -7,12 +7,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import testImage from '@/assets/images/testImage.png';
 import EmotionPill from "@/components/EmotionPill/EmotionPill";
 import Circle from "@/components/Circle/Circle";
+import { LogBox } from "react-native";
 
 export default function EvaluateScreen() {
+  LogBox.ignoreAllLogs();
 
   const x0 = Dimensions.get('screen').width / 2;
-  const y0 = Dimensions.get('screen').height / 4;
-  const r = Dimensions.get('window').width * .3;
+  const y0 = Dimensions.get('screen').height *  1/4;
+  const r = 150;
 
   const [emotions, setEmotions] = useState([]);
     
@@ -130,8 +132,8 @@ export default function EvaluateScreen() {
       return;
     }
     for (let i = 1; i < 9; i++) {
-      const x = x0 + ((r + 40) * Math.cos(2 * Math.PI * (i / 8)) - (Dimensions.get('window').width * .105));
-      const y = y0 + ((r + 40) * Math.sin(2 * Math.PI * (i / 8)) - (Dimensions.get('window').width * .035));
+      const x = x0 + ((r + 10) * Math.cos(2 * Math.PI * (i / 8))); 
+      const y = y0 + ((r + 10) * Math.sin(2 * Math.PI * (i / 8)));
 
       emotions.push(
         <EmotionPill r={r} x0={x0} y0={y0} index={i - 1} word={affectList[i - 1]} x={x} y={y} granularAffects={granularAffects[i - 1]} />
@@ -150,10 +152,6 @@ export default function EvaluateScreen() {
               <FontAwesomeIcon icon={faChevronRight} color="gray" size={33} style={{justifyContent: 'flex-end'}}/>
           </View>
           <View style={styles.wheelContainer}>
-              <View style={{position: 'absolute', width: 5, height: 5, top: y0, left: x0,
-            backgroundColor: 'green'}}>
-
-              </View>
               { emotions }
               <Circle />
           </View>

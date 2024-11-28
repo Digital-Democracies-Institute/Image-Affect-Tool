@@ -11,15 +11,18 @@ export default function VisualScreen() {
     const visualOptions = [
         {
             title: 'Affective Landscape',
-            description: 'Animated landscape that retraces the trials of your fingers'
+            description: 'Animated landscape that retraces the trials of your fingers',
+            route: '/(app)/landscape'
         },
         {
             title: 'Gumball',
-            description: 'A vivid collection of your affects'
+            description: 'A vivid collection of your affects',
+            route:'/(app)/marbling'
         },
         {
             title: 'Image Wall',
-            description: 'Images categorized by affects'
+            description: 'Images categorized by affects',
+            route: '/(app)/wall'
         }
     ];
 
@@ -35,7 +38,7 @@ export default function VisualScreen() {
                 <View  style={styles.optionContainer}>
                     { visualOptions.map((item, index) => (
                         <View key={index}>
-                            <VisualOptions title={item.title} description={item.description} />
+                            <VisualOptions title={item.title} description={item.description} route={item.route}/>
                         </View>                        
                     ))}
                 </View>

@@ -8,9 +8,10 @@ import { router } from 'expo-router';
 interface VisualOptions {
     title: string;
     description: string;
+    route: string;
 }
 
-export default function VisualOptions({ title, description } : VisualOptions) {
+export default function VisualOptions({ title, description, route } : VisualOptions) {
     const [pressed, setPressed] = useState(false);
 
     const handlePress = () => {
@@ -21,7 +22,7 @@ export default function VisualOptions({ title, description } : VisualOptions) {
         <TouchableHighlight 
         onPressIn={handlePress}
         onPressOut={handlePress}
-        onPress={() => {}} underlayColor='#2c2c2c' style={{borderRadius: 20}}
+        onPress={() => router.push(route)} underlayColor='#2c2c2c' style={{borderRadius: 20}}
         >
         <View style={styles.optionRow}>
             <FontAwesomeIcon icon={faStar} color={'white'} size={22}/>

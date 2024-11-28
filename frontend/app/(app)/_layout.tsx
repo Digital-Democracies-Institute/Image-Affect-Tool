@@ -21,6 +21,8 @@ export default function AppLayout() {
             <Stack.Screen name="account/index" />
             <Stack.Screen name="info/index" />
             <Stack.Screen name="visual/index" />
+            <Stack.Screen name="landscape/index" />
+            <Stack.Screen name="marbling/index" />
         </Stack>
     );
 }

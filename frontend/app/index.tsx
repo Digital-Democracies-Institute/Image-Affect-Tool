@@ -1,6 +1,9 @@
 import { Redirect } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { selectAuth } from '../features/authentication/authSlice';
+import { LogBox } from 'react-native';
+
+LogBox.ignoreAllLogs(); 
 
 export default function Default() {
 
@@ -8,8 +11,8 @@ export default function Default() {
 
   return (
     <>
-    { user_id ? 
-      <Redirect href="/(app)/evaluate" />
+    { true ? 
+      <Redirect href="/(app)/gallery" />
       :
       <Redirect href="/intro" />
     }

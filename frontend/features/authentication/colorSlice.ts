@@ -7,7 +7,7 @@ interface colorState {
 }
 
 const initialState: colorState = {
-    colors: ["#CCF86F", "#2AEE6D", "#64FFFF", "#4454E6", "#B152DE", "#F778EA", "#FE1C1C", "#FFF994"],
+    colors: ["rgba(204, 248, 111, 1)", "rgba(42, 238, 109, 1)", "rgba(100, 255, 255, 1)", "rgba(68, 84, 230, 1)", "rgba(177, 82, 222, 1)", "rgba(247, 120, 234, 1)", "rgba(254, 28, 28, 1)", "rgba(255, 249, 148, 1)"],
     colorDistances: [1, 1, 1, 1, 1, 1, 1, 1]
 };
 

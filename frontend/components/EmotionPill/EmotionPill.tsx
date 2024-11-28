@@ -36,7 +36,6 @@ export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, in
     for (let i = granularAffects.length; i >= 0; i--) {
       distances.push(r * ((i) / granularAffects.length));
     }
-    console.log(distances);
   }, [])
 
   useEffect(() => {
@@ -66,7 +65,7 @@ export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, in
     dispatch(setColorDistance(data));
   }, [distance]);
 
-  const hwidth = Dimensions.get('screen').width - 80;
+  const hwidth = Dimensions.get('screen').width;
   const fheight = (Dimensions.get('screen').height / 2);
   const translateX = pan.x.interpolate({inputRange:[0, hwidth], outputRange: [0, hwidth], extrapolate: 'clamp'});
   const translateY = pan.y.interpolate({inputRange:[0, fheight], outputRange: [0, fheight], extrapolate: 'clamp'});
@@ -79,8 +78,8 @@ export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, in
       },
       onPanResponderMove: (event, gestureState) => {
         pan.setValue({ x: gestureState.dx, y: gestureState.dy});
-        setCurrX(event.nativeEvent.pageX - (Dimensions.get('window').width * .105));
-        setCurrY(event.nativeEvent.pageY - fheight - (Dimensions.get('window').width * .035));
+        setCurrX(event.nativeEvent.pageX);
+        setCurrY(event.nativeEvent.pageY - fheight);
       },
       onPanResponderRelease: () => {
         pan.flattenOffset();
@@ -94,7 +93,6 @@ export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, in
         top: y,
         left: x,
         zIndex: 3,
-        
       }, 
       {
         top: translateY,
