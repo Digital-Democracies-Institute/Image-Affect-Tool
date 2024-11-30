@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { faArrowTurnDown } from '@fortawesome/free-solid-svg-icons';
+import { styles } from './styles';
 
 interface SubHeader { 
     title: string;
@@ -10,8 +11,8 @@ interface SubHeader {
 
 export default function SubHeader({ title, onPress}: SubHeader) {
     return (
-        <View style={{paddingVertical: 10, justifyContent: 'space-between', flexDirection: 'row', width: '100%', borderBottomColor: 'white', borderBottomWidth: 1}}>
-            <Text style={{fontSize: 26, fontFamily: 'RobotoBold', color: 'white'}}>
+        <View style={styles.subHeaderContainer}>
+            <Text style={styles.title}>
                 {title}
             </Text>
             <TouchableOpacity style={{justifyContent: 'center'}} onPress={onPress}>

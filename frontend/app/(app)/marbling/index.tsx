@@ -17,6 +17,7 @@ export default function MarblingScreen() {
     const[currImage, setCurrImage] = useState(imageSource);
     const[imageModal, setImageModal] = useState(false);
 
+    // temporary fake data
     let marble = {
         image: imageSource,
         date: "Jun 15, 2024",
@@ -24,6 +25,7 @@ export default function MarblingScreen() {
     };
 
   const [history, setHistory] = React.useState<object[]>([marble]);
+  
   const { token } = useSelector(selectAuth);
 
   const addCard = () => {
@@ -55,7 +57,7 @@ export default function MarblingScreen() {
                     <SubHeader title={"Affective Landscape"} onPress={navigateToVisual} />                
                 </View>                
                 <ScrollView>
-                    <View style={[styles.scrollview, history.length == 0 ? styles.upload : {}]}>
+                    <View style={styles.scrollview}>
                     { history.length > 0 ? 
                         history.map((item, index) => (
                         <TouchableOpacity key={index} onPress={() => handlePress(item.image)}>

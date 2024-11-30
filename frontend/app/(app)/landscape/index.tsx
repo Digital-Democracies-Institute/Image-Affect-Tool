@@ -22,11 +22,11 @@ export default function LandscapeScreen() {
     return (
         <>
             <Header />
-            <SafeAreaView style={{flex: 1, alignItems: 'center', marginHorizontal: 25}}>
+            <SafeAreaView style={styles.mainContainer}>
                 <SubHeader title='Affective Landscape' onPress={onPress}/>
-                <View style={{flex: 1, flexDirection: 'column', justifyContent: 'center', rowGap: 60}}>
-                    <View style={{position: 'relative'}}>
-                        <View style={{position: 'absolute', top: 120, right: 170, zIndex: 3,     transform:[ {rotateZ:"-40deg"}]}}>
+                <View style={styles.contentContainer}>
+                    <View style={styles.circleContainer}>
+                        <View style={styles.arrow}>
                             <FontAwesomeIcon icon={faArrowRight} color={'red'} size={45}/>
                         </View>                        
                         <Circle />

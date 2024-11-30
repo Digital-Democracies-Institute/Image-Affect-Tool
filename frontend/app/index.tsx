@@ -9,6 +9,8 @@ export default function Default() {
 
   const { user_id } = useSelector(selectAuth);
 
+  // Replace true with user_id when handing off - used true for ease of development
+
   return (
     <>
     { true ? 
