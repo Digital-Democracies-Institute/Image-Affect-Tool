@@ -32,3 +32,25 @@ curl -X GET http://127.0.0.1/instagram_scroll/api/history/ \
 curl -X GET http://127.0.0.1/instagram_scroll/api/in_progress/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
 
+
+
+
+# Get scroll sessions with preview images
+curl -X GET http://127.0.0.1/image_affect/api/scroll-sessions/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Delete a scroll session
+curl -X DELETE http://127.0.0.1/image_affect/api/scroll-sessions/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Get image wall (URLs only)
+curl -X GET http://127.0.0.1/image_affect/api/images-wall/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Get detailed images with affects
+curl -X GET http://127.0.0.1/image_affect/api/images/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Delete a specific image
+curl -X DELETE http://127.0.0.1/image_affect/api/images/delete/123/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
