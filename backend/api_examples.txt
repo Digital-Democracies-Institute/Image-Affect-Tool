@@ -26,9 +26,72 @@ curl -X POST http://127.0.0.1/instagram_scroll/api/upload/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE" \
      -F "video=@/path/to/your/video.mp4"
 
+# a good sample to use is here: [REDACTED-SAMPLE-URL]
+
 curl -X GET http://127.0.0.1/instagram_scroll/api/history/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
 
 curl -X GET http://127.0.0.1/instagram_scroll/api/in_progress/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
 
+
+
+
+# Get scroll sessions with preview images
+curl -X GET http://127.0.0.1/image_affect/api/scroll-sessions/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Delete a scroll session
+curl -X DELETE http://127.0.0.1/image_affect/api/scroll-sessions/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Get image wall (URLs only)
+curl -X GET http://127.0.0.1/image_affect/api/images-wall/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Get detailed images with affects
+curl -X GET http://127.0.0.1/image_affect/api/images/your_task_id_here/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+# Delete a specific image
+curl -X DELETE http://127.0.0.1/image_affect/api/images/delete/123/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
+
+
+# Updates the affects for an image (image ID 1 in this case)
+curl -X POST http://127.0.0.1/image_affect/api/images/1/affects/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+         "affects": [
+             {
+                 "emotion": "happy",
+                 "percentage": 75.5,
+                 "x": 100,
+                 "y": 200
+             },
+             {
+                 "emotion": "sad",
+                 "percentage": 25.5,
+                 "x": 300,
+                 "y": 400
+             }
+         ]
+     }'
+
+# Save path data for a specific affect
+curl -X POST http://127.0.0.1/image_affect/api/affects/1/path/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+         "path_data": [
+             {"x": 100, "y": 200, "t": 0},
+             {"x": 150, "y": 250, "t": 100},
+             {"x": 200, "y": 300, "t": 200}
+         ]
+     }'
+
+
+# Get all affects for an image
+curl -X GET http://127.0.0.1/image_affect/api/images/1/affects/get/ \
+     -H "Authorization: Token YOUR_AUTH_TOKEN"
