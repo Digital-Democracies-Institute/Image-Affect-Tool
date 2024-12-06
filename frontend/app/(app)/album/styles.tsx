@@ -6,6 +6,6 @@ export const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         columnGap: 4,
-        rowGap: 30,
+        rowGap: 4,
       },
 });

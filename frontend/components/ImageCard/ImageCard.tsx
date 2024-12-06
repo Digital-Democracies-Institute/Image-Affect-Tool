@@ -1,4 +1,4 @@
-import { View, Image, ImageSourcePropType, TouchableOpacity }from 'react-native';
+import { View, Image, ImageSourcePropType, TouchableOpacity, StyleProp }from 'react-native';
 import { styles } from './styles';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
@@ -32,8 +32,8 @@ export default function ImageCard({ imagePhoto, index, setSelect, select }: Imag
                 <Image source={imagePhoto} style={styles.cardContainer}/>
                 {
                 isSelected ? 
-                <View style={{position: 'absolute', right: 0, bottom: 0}}>
-                    <FontAwesomeIcon icon={faCheck} style={styles.checkIcon} size={36}/>
+                <View style={{position: 'absolute', right: 0, bottom: 0, backgroundColor: '#D1B6F8', borderRadius: 5, padding: 5}}>
+                    <FontAwesomeIcon icon={faCheck} style={styles.checkIcon} size={28} color={'black'}/>
                 </View>
                 :
                 <></>

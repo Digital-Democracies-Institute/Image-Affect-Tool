@@ -23,6 +23,8 @@ export default function AppLayout() {
             <Stack.Screen name="visual/index" />
             <Stack.Screen name="landscape/index" />
             <Stack.Screen name="marbling/index" />
+            <Stack.Screen name="imageContainers/index" />
+            <Stack.Screen name="album/index" />
         </Stack>
     );
 }

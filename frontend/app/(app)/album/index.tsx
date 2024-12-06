@@ -1,12 +1,12 @@
 import { View, ScrollView, ImageSourcePropType } from "react-native";
 import Header from "@/components/Header/Header";
 import { useState } from "react";
-import { styles } from './style';
+import { styles } from './styles';
 import ImageCard from "@/components/ImageCard/ImageCard";
 import axios from 'axios';
 
 
-export default function ImageWallScreen() {
+export default function PhotoAlbumScreen() {
 
     const imageSource: ImageSourcePropType = require('@/assets/images/image.png');
 
@@ -16,7 +16,7 @@ export default function ImageWallScreen() {
       image_filename: imageSource,
     }
     
-    const [images, setImages] = useState([fakeCard]);
+    const [images, setImages] = useState([fakeCard, fakeCard, fakeCard, fakeCard, fakeCard, fakeCard]);
     const [selected, setSelected] = useState([0]);
 
 

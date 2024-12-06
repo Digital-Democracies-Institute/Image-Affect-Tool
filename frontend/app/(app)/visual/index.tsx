@@ -22,7 +22,7 @@ export default function VisualScreen() {
         {
             title: 'Image Wall',
             description: 'Images categorized by affects',
-            route: '/(app)/wall'
+            route: '/(app)/imageContainers'
         }
     ];
 
