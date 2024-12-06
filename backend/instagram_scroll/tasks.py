@@ -27,6 +27,9 @@ import multiprocessing
 from django.utils import timezone
 import time
 
+from django.contrib.auth.models import User
+from image_affect.models import UserImage, ImageAffect
+
 from .models import TaskMetadata
 
 # Set the start method for multiprocessing to 'spawn'
@@ -39,13 +42,13 @@ aws_secret_access_key = os.getenv('aws_secret_access_key')
 s3_bucket_name = os.getenv('s3_bucket_name')
 aws_region_name = os.getenv('aws_region_name')
 
-db_username = os.getenv('db_username')
-db_password = os.getenv('db_password')
-db_name = os.getenv('db_name')
-db_host = os.getenv('db_host')
-port = os.getenv('port')
+#db_username = os.getenv('db_username')
+#db_password = os.getenv('db_password')
+#db_name = os.getenv('db_name')
+#db_host = os.getenv('db_host')
+#port = os.getenv('port')
 
-print(db_username)
+#print(db_username)
 
 @shared_task(bind=True)
 def process_video(self, file_path, username):
@@ -412,59 +415,65 @@ def group_images_by_similarity(image_paths_array, similarities, threshold=0.90):
     
     return groups
 
-def process_image_groups(image_groups, output_folder, final_image_list,s3_client,task_id, username):
-    db_connection = None
+
+def process_image_groups(image_groups, output_folder, final_image_list, s3_client, task_id, username):
+    """Process image groups and save to Django models"""
     try:
-
-        db_connection = psycopg2.connect(
-            dbname=db_name,
-            user=db_username,
-            password=db_password,
-            host=db_host,
-            port=port
-        )
-        image_metadata = []
-
         for index, group in enumerate(image_groups):
             if len(group) > 3:
-                # Crop images to the smallest common size and create a GIF
+                # Handle GIF case
                 cropped_images = crop_to_smallest_common_size(group)
                 output_gif_path = f'{output_folder}/{task_id}-{index+1}.gif'
                 image_name = f'{task_id}-{index+1}'
                 first_image = cropped_images[0]
                 first_image.save(output_gif_path, save_all=True, append_images=cropped_images[1:], duration=200, loop=0)
-                print(f"GIF saved as {output_gif_path}")
+                
                 if settings.IS_PRODUCTION:
-                    s3_client.upload_file(output_gif_path, s3_bucket_name, image_name, ExtraArgs={'ACL': 'public-read','ContentType': 'image/gif'})
+                    s3_client.upload_file(output_gif_path, s3_bucket_name, image_name, 
+                                        ExtraArgs={'ACL': 'public-read','ContentType': 'image/gif'})
                     image_url = f"https://{s3_bucket_name}.s3.{aws_region_name}.amazonaws.com/{image_name}"
-                    print('saved as ', image_url)
-                    image_metadata.append((username, image_url, None))
+                else:
+                    image_url = output_gif_path
 
+                # Create UserImage record
+                user_image = UserImage.objects.create(
+                    user=User.objects.get(username=username),
+                    scroll_session=TaskMetadata.objects.get(task_id=task_id),
+                    image_url=image_url,
+                )
                 final_image_list.append(output_gif_path)
+
             else:
-                # Save the first image of the group as a PNG
+                # Handle PNG case
                 first_image_path = group[0]
                 image = Image.open(first_image_path)
                 output_png_path = f'{output_folder}/{task_id}-{index+1}.png'
                 image_name = f'{task_id}-{index+1}'
                 image.save(output_png_path)
-                print(f"Image saved as {output_png_path}")
-                if settings.IS_PRODUCTION:
-                    s3_client.upload_file(output_png_path, s3_bucket_name, image_name, ExtraArgs={'ACL': 'public-read', 'ContentType': 'image/png'})
-                    image_url = f"https://{s3_bucket_name}.s3.{aws_region_name}.amazonaws.com/{image_name}"
-                    print('saved as ', image_url)
-                    image_metadata.append((username, image_url, None))
-                final_image_list.append(output_png_path)
                 
+                if settings.IS_PRODUCTION:
+                    s3_client.upload_file(output_png_path, s3_bucket_name, image_name, 
+                                        ExtraArgs={'ACL': 'public-read', 'ContentType': 'image/png'})
+                    image_url = f"https://{s3_bucket_name}.s3.{aws_region_name}.amazonaws.com/{image_name}"
+                else:
+                    image_url = output_png_path
 
-        if image_metadata:
-            insert_into_imageaffect(db_connection, image_metadata)
-        
+                # Create UserImage record
+                user_image = UserImage.objects.create(
+                    user=User.objects.get(username=username),
+                    scroll_session=TaskMetadata.objects.get(task_id=task_id),
+                    image_url=image_url,
+                )
+                final_image_list.append(output_png_path)
+
+        # Save final image list
         df = pd.DataFrame(final_image_list, columns=['image_path'])
         df.to_csv(output_folder + '/final_images.csv')
-    finally:
-        if db_connection:
-            db_connection.close()
+
+    except Exception as e:
+        print(f"Error processing images: {str(e)}")
+        raise
+
 
 def insert_into_imageaffect(connection, data):
     if settings.IS_PRODUCTION:
