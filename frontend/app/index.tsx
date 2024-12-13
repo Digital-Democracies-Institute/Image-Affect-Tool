@@ -13,7 +13,7 @@ export default function Default() {
 
   return (
     <>
-    { true ? 
+    { user_id ? 
       <Redirect href="/(app)/gallery" />
       :
       <Redirect href="/intro" />

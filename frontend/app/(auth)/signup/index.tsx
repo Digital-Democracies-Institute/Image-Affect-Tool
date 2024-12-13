@@ -66,9 +66,8 @@ export default function Signup() {
         "request_reason": reason
       }
       try {
-        const res = await axios.post(`http://127.0.0.1:8000/instagram_scroll/api/register/`, data);
+        const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/register/`, data);
         dispatch(login(data));
-        console.log(res);
 
       } catch (e) {
         console.error(e);

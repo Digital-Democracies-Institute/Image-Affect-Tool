@@ -7,9 +7,7 @@ import { Link } from 'expo-router';
 
 export default function HomeScreen() {
   const [email, setEmail] = useState('');
-  const handleReset = () => {
-    console.log("Reset");
-  }
+  
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Account Pending Approval</Text>

@@ -3,7 +3,9 @@ import { persistStore, persistReducer } from 'redux-persist'
 import * as SecureStore from "expo-secure-store";
 import authReducer from './authSlice';
 import colorReducer from './colorSlice';
+import sessionReducer from './sessionSlice';
 import { configureStore } from '@reduxjs/toolkit';
+import storage from 'redux-persist/lib/storage'; 
 import colorSlice from './colorSlice';
 
 function defaultReplacer(key: string, replaceCharacter: string) {
@@ -36,9 +38,15 @@ const persistColorConfig = {
   storage: secureStorage,
 }
 
+const persistSessionConfig = {
+  key: 'session',
+  storage: storage,
+}
+
 const rootReducer =  combineReducers({
   auth: persistReducer(persistConfig, authReducer ),
-  colors: persistReducer(persistColorConfig, colorReducer)
+  colors: persistReducer(persistColorConfig, colorReducer),
+  sessions: persistReducer(persistSessionConfig, sessionReducer)
 });
 
 export const store = createStore(rootReducer);

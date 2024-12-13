@@ -43,7 +43,7 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
         };
         try { 
             setIsLoading(true); 
-            const res: any = await axios.post('http://127.0.0.1:8000/instagram_scroll/api/upload/', form, {
+            const res: any = await axios.post('http://127.0.0.1/instagram_scroll/api/upload/', form, {
                 headers,
                 onUploadProgress: (progressEvent) => {
                   const progress = (progressEvent.loaded / progressEvent.total) * 100;
@@ -53,9 +53,6 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
             setTimeout(() => {
                 getProgress();
             }, 1000);
-            if (res) {
-                console.log(res['message']);
-            }
         } catch(e) {
             console.error(e);
         }

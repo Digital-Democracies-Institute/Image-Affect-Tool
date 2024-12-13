@@ -29,4 +29,14 @@ export const styles = StyleSheet.create({
         backgroundColor: 'black',
         zIndex: 2,
     },
+    subHeaderContainer: {
+      marginHorizontal: 20,
+    },
+    modalView: {
+      alignSelf: 'center', 
+      opacity: 1,
+      zIndex: 5,
+      position: 'absolute',
+      marginTop: Dimensions.get('window').height / 3
+    }
 });

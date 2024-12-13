@@ -26,7 +26,7 @@ export default function HomeScreen() {
       router.dismissAll();
       router.push('/(app)/gallery');
     } catch (e) {
-      console.log(e);
+      console.error(e);
       return;
     }
   }

@@ -3,6 +3,7 @@ import { useRef, useMemo, useState, useEffect} from 'react';
 import { styles } from './styles';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectColors, setColorDistance } from '@/features/authentication/colorSlice';
+import { setAffect } from "@/features/authentication/sessionSlice";
 
 
 interface EmotionPillProps {
@@ -14,9 +15,11 @@ interface EmotionPillProps {
   r: number;
   granularAffects: [string];
   index: number;
+  currAffects: [object];
+  setcurrAffects: (x: object) => void;
 }
 
-export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, index }: EmotionPillProps) {
+export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, index, currAffects, setcurrAffects }: EmotionPillProps) {
 
   const pan = useRef(new Animated.ValueXY({ x: x, y: y})).current;
   const [currX, setCurrX] = useState(x);
@@ -62,7 +65,24 @@ export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, in
       index: index,
       colorDistance: normDistance,
     }
+    
     dispatch(setColorDistance(data));
+
+    var percentage = 0;
+    if (normDistance < 1) {
+      percentage = (1 - normDistance) * 100
+      percentage = parseFloat(percentage.toFixed(2))
+    }
+
+    const affect = {
+      "emotion": currWord,
+      "percentage": percentage,
+      "x": currX,
+      "y": currY,
+    }
+    currAffects[index] = affect
+    setcurrAffects([...currAffects]);
+
   }, [distance]);
 
   const hwidth = Dimensions.get('screen').width;

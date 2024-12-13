@@ -12,7 +12,7 @@ export default function Card({ imagePhoto, date }: Card) {
     return (
         <View>
             <View style={styles.ImageContainer}>
-                <Image source={imagePhoto} style={styles.cardContainer}/>
+                <Image source={{ uri: imagePhoto }} style={styles.cardContainer}/>
                 <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center'}}>
                     <FontAwesomeIcon icon={faPlay} style={styles.playIcon} size={36}/>
                 </View>

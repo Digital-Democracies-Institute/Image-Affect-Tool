@@ -8,10 +8,15 @@ import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
 
+import { useSelector } from 'react-redux';
+import { selectAuth } from '@/features/authentication/authSlice';
+
 export default function Signin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
+
+  const { user_id, token, email } = useSelector(selectAuth);
 
   const dispatch = useDispatch();
 
@@ -23,8 +28,7 @@ export default function Signin() {
     }
 
     try {
-      const res = await axios.post(`http://127.0.0.1:8000/instagram_scroll/api/login/`, data);
-
+      const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/login/`, data);
       if (router.canDismiss()) {
         router.dismissAll();
         router.push('/(app)/gallery');
@@ -36,7 +40,7 @@ export default function Signin() {
       dispatch(login(res.data));
 
     } catch (e) {
-      console.log(e);
+      console.error(e);
       setError(true);
       return;
     }
@@ -59,7 +63,7 @@ export default function Signin() {
       <View style={styles.buttonContainer}>
         <Button buttonName='Log In' handlePress={handleLogin}/>
         <View style={styles.linkContainer}>
-          <Link style={styles.link} push href='/forgot'>Forgot Password?</Link>
+          <Link style={styles.link} push href='/forgot'>Forgot Password? </Link>
           <Link style={styles.link} push href='/signup'>Create Account</Link>
         </View>        
       </View>            

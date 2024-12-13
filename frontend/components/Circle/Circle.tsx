@@ -3,11 +3,12 @@ import { styles } from './styles';
 import { useSelector } from 'react-redux';
 import { selectColors } from '@/features/authentication/colorSlice';
 import { useEffect, useState } from 'react';
-import { hexToRgb, rgbToHex } from '@/services/Color';
 
-const Color = require('color');
+interface Circle {
+    index: number;
+}
 
-export default function Circle() {
+export default function Circle({index}: Circle) {
 
     const { colorDistances, colors } =  useSelector(selectColors);
 

@@ -31,7 +31,6 @@ export default function ColorOption({ index, emotion}: colorOption) {
             color: colorKit.RGB(hex).string(true),
         }
         dispatch(setColor(data));
-        console.log(data);
     }
 
     const customSwatches = new Array(6).fill('#fff').map(() => colorKit.randomRgbColor());

@@ -1,10 +1,9 @@
-import { SafeAreaView, View, TouchableHighlight, Text } from 'react-native';
-import Button from '@/components/Button/Button';
+// dependencies
+import { SafeAreaView, View, Text } from 'react-native';
 import { styles } from './styles';
+
+// components
 import Header from '@/components/Header/Header';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faStar } from '@fortawesome/free-solid-svg-icons';
-import { useState } from 'react';
 import VisualOptions from '@/components/VisualOption/VisualOption';
 
 export default function VisualScreen() {
@@ -12,12 +11,12 @@ export default function VisualScreen() {
         {
             title: 'Affective Landscape',
             description: 'Animated landscape that retraces the trials of your fingers',
-            route: '/(app)/landscape'
+            route: '/(app)/marbling'
         },
         {
             title: 'Gumball',
             description: 'A vivid collection of your affects',
-            route:'/(app)/marbling'
+            route:'/(app)/gumballSession'
         },
         {
             title: 'Image Wall',

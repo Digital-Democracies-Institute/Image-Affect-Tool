@@ -1,40 +1,51 @@
-import { View, SafeAreaView, TouchableOpacity, Text, ScrollView, Image, Dimensions } from 'react-native';
+// dependencies
+import { View, SafeAreaView, TouchableOpacity, Text, ScrollView, Image, Dimensions, ImageSourcePropType } from 'react-native';
+import React from 'react';
+import { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { selectAuth } from '@/features/authentication/authSlice';
+import { router } from 'expo-router';
+import axios from 'axios';
+import { styles } from './styles';
+
+// components
 import SubHeader from '@/components/SubHeader/SubHeader';
 import Header from '@/components/Header/Header';
 import Marble from '@/components/Marble/Marble';
-import { ImageSourcePropType } from 'react-native';
-import React from 'react';
-import { useSelector } from 'react-redux';
-import { selectAuth } from '@/features/authentication/authSlice';
-import { styles } from './styles';
-import { useState } from 'react';
-import { router } from 'expo-router';
 
 export default function MarblingScreen() {
 
-    const imageSource: ImageSourcePropType = require('@/assets/images/test.png');    
-
-    const[currImage, setCurrImage] = useState(imageSource);
-    const[imageModal, setImageModal] = useState(false);
-
+    // REMOVE THIS BLOCK when logic for Marbles images are integrated
+    //// START OF BLOCK 
+    const imageSource: ImageSourcePropType = require('@/assets/images/test.png');
     // temporary fake data
     let marble = {
         image: imageSource,
         date: "Jun 15, 2024",
         task_id: 0
     };
+    //// END OF BLOCK 
 
-  const [history, setHistory] = React.useState<object[]>([marble]);
+    const[currImage, setCurrImage] = useState(imageSource);
+    const[imageModal, setImageModal] = useState(false);
+    // initialize list to [] when endpoint created
+    const [history, setHistory] = React.useState<object[]>([marble, marble, marble, marble]);
   
-  const { token } = useSelector(selectAuth);
-
-  const addCard = () => {
-    marble["task_id"] = marble["task_id"] + 1
-    setHistory([
-      ...history, 
-      marble
-    ]);
-  }
+    // Uncomment block when endpoint created for marble session retrieval
+    // Remove block above after you are done
+    /*
+    const { token } = useSelector(selectAuth);
+    useEffect(()=> {
+        const getMarbles = async () => {
+            try {
+                const res = await axios.get(`http://127.0.0.1/instagram_scroll/PATH_HERE/`, { headers: { 'Authorization': `Token ${token}` }});
+                setHistory(res.data);
+            } catch (e) {
+                console.error(e);
+            }     
+        }        
+    }, []);
+    */
 
   const handlePress = (image: ImageSourcePropType) => {
     setCurrImage(image);
@@ -50,16 +61,16 @@ export default function MarblingScreen() {
   }
 
     return (
-        <View style={{position: 'relative'}}>
+        <View>
             <Header />
-            <SafeAreaView style={{}}>
-                <View style={{marginHorizontal: 20}}>
+            <SafeAreaView>
+                <View style={styles.subHeaderContainer}>
                     <SubHeader title={"Affective Landscape"} onPress={navigateToVisual} />                
                 </View>                
                 <ScrollView>
                     <View style={styles.scrollview}>
                     { history.length > 0 ? 
-                        history.map((item, index) => (
+                        history.map((item: any, index) => (
                         <TouchableOpacity key={index} onPress={() => handlePress(item.image)}>
                             <Marble image={item.image} date={item.date}/>
                         </TouchableOpacity>              
@@ -68,14 +79,11 @@ export default function MarblingScreen() {
                     }
                     </View>        
                 </ScrollView>
-                <TouchableOpacity style={{marginBottom: 40}} onPress={addCard}>
-                    <Text style={{color: 'white', fontSize: 18, textAlign: 'center'}}>Add Card</Text>
-                </TouchableOpacity>
             </SafeAreaView>
             { imageModal ? 
                 <>
                 <TouchableOpacity onPress={handleFocus} style={styles.focus}/>
-                <Image source={currImage} style={{alignSelf: 'center', opacity: 1, zIndex: 5, position: 'absolute', marginTop: Dimensions.get('window').height / 3}}/>
+                <Image source={currImage} style={styles.modalView}/>
                 </>                
                 :
                 <></>

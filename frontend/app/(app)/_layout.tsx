@@ -16,7 +16,7 @@ export default function AppLayout() {
             contentStyle: { backgroundColor: "black" },
         }}
         >
-            <Stack.Screen name="evaluate/index" />            
+            <Stack.Screen name="evaluate/[index]" />            
             <Stack.Screen name="gallery/index" />
             <Stack.Screen name="account/index" />
             <Stack.Screen name="info/index" />
@@ -24,7 +24,9 @@ export default function AppLayout() {
             <Stack.Screen name="landscape/index" />
             <Stack.Screen name="marbling/index" />
             <Stack.Screen name="imageContainers/index" />
-            <Stack.Screen name="album/index" />
+            <Stack.Screen name="album/[task_id]" />
+            <Stack.Screen name="gumballSession/index" />
+            <Stack.Screen name="gumball/[image_id]" />
         </Stack>
     );
 }

@@ -19,7 +19,7 @@ export const authSlice = createSlice({
   reducers: {
     login: (state, action) => {
         state.token = action.payload.token;
-        state.user_id = action.payload.username;
+        state.user_id = action.payload.user_id;
         state.email = action.payload.email;
     },
     logout: state => {

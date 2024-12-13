@@ -8,8 +8,8 @@ export const styles = StyleSheet.create({
     },
     imageContainer: {
         flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
+        // justifyContent: 'center',
+        // alignItems: 'center',
         paddingBottom: 20,
         marginHorizontal: 20,
         borderBottomColor: 'white',
