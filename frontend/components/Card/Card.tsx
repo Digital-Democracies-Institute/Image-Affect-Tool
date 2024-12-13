@@ -19,7 +19,7 @@ export default function Card({ imagePhoto, date }: Card) {
             </View>            
             <View style={styles.cardHeader}>
                 <Text style={styles.cardHeaderText}>
-                    {date}
+                    {new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                 </Text>                
             </View>
         </View>

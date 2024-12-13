@@ -99,6 +99,7 @@ export default function GumballScreen() {
     };
     updatePhysics();
 
+    // refresh UI, need this for engine to work
     setInterval(() => {
       setTick([]);
     }, (1000 / 45));

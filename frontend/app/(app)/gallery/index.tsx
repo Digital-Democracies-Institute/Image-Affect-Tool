@@ -1,33 +1,32 @@
-import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView } from 'react-native';
-import axios from 'axios';
-import { useEffect } from 'react';
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+// dependencies
+import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, ImageSourcePropType } from 'react-native';
 import { selectSession } from '@/features/authentication/sessionSlice';
 import { setSession } from '@/features/authentication/sessionSlice';
 import { selectAuth } from '@/features/authentication/authSlice';
+import { useSelector, useDispatch } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { styles } from './styles';
+import axios from 'axios';
+
+// components
 import Upload from '@/components/Upload/Upload';
 import Card from '@/components/Card/Card';
 import Header from '@/components/Header/Header';
-import { ImageSourcePropType } from 'react-native';
-import { useState } from 'react';
-import { router } from 'expo-router';
 
 export default function GalleryScreen() {
-
-  const imageSource: ImageSourcePropType = require('@/assets/images/image.png');
 
   const dispatch = useDispatch();
 
   const { session } = useSelector(selectSession);
 
-  const [history, setHistory] = React.useState<object[]>([]);
-  const { token, user_id } = useSelector(selectAuth);
+  const { token } = useSelector(selectAuth);
+
   const [isLoading, setIsLoading] = useState(false);
+  
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const selectTask = (index: number) => {
+  const selectImageSession = (index: number) => {
     const task_id = session[index].task_id;
 
     router.push(`/album/${task_id}`);
@@ -69,8 +68,8 @@ export default function GalleryScreen() {
         <View style={[styles.scrollview, session.length == 0 ? styles.upload : {}]}>
           <Upload setIsLoading={setIsLoading} setUploadProgress={setUploadProgress} getProgress={getProgress}/>
           { session.length > 0 ? 
-            session.map((item, index) => (
-              <TouchableOpacity key={index} onPress={() => selectTask(index)}>
+            session.map((item: any, index) => (
+              <TouchableOpacity key={index} onPress={() => selectImageSession(index)}>
                 <Card imagePhoto={item.preview_images[0]} date={item.created_at} />
               </TouchableOpacity>
             )) :
@@ -83,7 +82,7 @@ export default function GalleryScreen() {
         <View style={styles.focus}>
           <ActivityIndicator size="large" />
           {uploadProgress > 0 && (
-            <Text>{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
+            <Text style={styles.uploadText}>{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
           )}
         </View>
     )}

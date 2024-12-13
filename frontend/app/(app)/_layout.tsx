@@ -23,7 +23,8 @@ export default function AppLayout() {
             <Stack.Screen name="visual/index" />
             <Stack.Screen name="landscape/index" />
             <Stack.Screen name="marbling/index" />
-            <Stack.Screen name="imageContainers/index" />
+            <Stack.Screen name="imageWalls/index" />
+            <Stack.Screen name="imageWall/[task_id]" />
             <Stack.Screen name="album/[task_id]" />
             <Stack.Screen name="gumballSession/index" />
             <Stack.Screen name="gumball/[image_id]" />

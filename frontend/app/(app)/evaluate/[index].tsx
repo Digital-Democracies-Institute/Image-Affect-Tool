@@ -1,21 +1,23 @@
-import Header from "@/components/Header/Header";
-import { useState, useEffect, useRef } from 'react';
-import { View, Image, Dimensions, TouchableOpacity} from 'react-native';
-import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import { styles } from "./styles";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import EmotionPill from "@/components/EmotionPill/EmotionPill";
-import Circle from "@/components/Circle/Circle";
-import { LogBox } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import { useSelector, useDispatch } from "react-redux";
+// dependencies
 import { selectSession, setAffect } from "@/features/authentication/sessionSlice";
+import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import { View, Image, Dimensions, TouchableOpacity, LogBox} from 'react-native';
 import { selectAuth } from "@/features/authentication/authSlice";
-import { router } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
+import { useSelector, useDispatch } from "react-redux";
+import { useState, useEffect } from 'react';
+import { styles } from "./styles";
 import axios from "axios";
 
+// components
+import EmotionPill from "@/components/EmotionPill/EmotionPill";
+import Circle from "@/components/Circle/Circle";
+import Header from "@/components/Header/Header";
+
 export default function EvaluateScreen() {
-  LogBox.ignoreAllLogs(); // remove after fixing log errors (just warnings for keys)
+  // remove after fixing log errors (just warnings for keys)
+  LogBox.ignoreAllLogs(); 
 
   const dispatch = useDispatch();
 
@@ -28,18 +30,6 @@ export default function EvaluateScreen() {
   const currImage = selectedImages[index];
 
   const affects = currImage.affects;
-
-  // useEffect(() => {
-  //   selectedImages
-  // }, [selectedImages]);
-
-  /* {"affects": [], 
-  "affects_cache": null,
-    "created_at": "2024-12-06T14:50:33.645356Z", 
-    "id": 1,
-    "image_url": "https://image-affect.s3.ca-central-1.amazonaws.com/97045974-b904-4095-b3ee-b3e07cc0f92b-1",
-      "modified_at": "2024-12-06T14:50:33.645642Z"}
-  */
 
   const x0 = Dimensions.get('screen').width / 2;
   const y0 = Dimensions.get('screen').height *  1/4;

@@ -1,6 +1,8 @@
-import { SafeAreaView, View, ScrollView,Text, Image } from 'react-native';
-import Button from '@/components/Button/Button';
+// dependencies
+import { SafeAreaView, View, Text } from 'react-native';
 import { styles } from './styles';
+
+// components
 import Header from '@/components/Header/Header';
 
 export default function InfoScreen() {

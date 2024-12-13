@@ -26,6 +26,7 @@ export const styles = StyleSheet.create({
     cardHeaderText: {
         color: 'white',
         fontFamily: 'Roboto',
+        textAlign: 'center',
         fontSize: 17,
     }
 });

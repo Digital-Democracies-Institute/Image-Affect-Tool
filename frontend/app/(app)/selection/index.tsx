@@ -1,7 +1,10 @@
+// dependencies
 import { View, ScrollView, ImageSourcePropType } from "react-native";
-import Header from "@/components/Header/Header";
 import { useState } from "react";
 import { styles } from './style';
+
+// components
+import Header from "@/components/Header/Header";
 import ImageCard from "@/components/ImageCard/ImageCard";
 
 export default function SelectionScreen() {

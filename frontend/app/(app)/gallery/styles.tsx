@@ -55,4 +55,10 @@ export const styles = StyleSheet.create({
       justifyContent: 'center',
       alignItems: 'center',
   },
+  uploadText: {
+    color: 'white',
+    fontSize: 28,
+    textAlign: 'center',
+    fontFamily: 'Roboto'
+  }
 });

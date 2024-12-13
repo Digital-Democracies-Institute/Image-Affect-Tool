@@ -28,5 +28,10 @@ export const styles = StyleSheet.create({
         zIndex: 3,
         transform:[ {rotateZ:"-40deg"}]
     },
-
+    buttonContainer: {
+        marginBottom: 50
+    },
+    underline: {
+        textDecorationLine: 'underline'
+    }
 });

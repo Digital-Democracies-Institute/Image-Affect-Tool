@@ -4,11 +4,7 @@ import { useSelector } from 'react-redux';
 import { selectColors } from '@/features/authentication/colorSlice';
 import { useEffect, useState } from 'react';
 
-interface Circle {
-    index: number;
-}
-
-export default function Circle({index}: Circle) {
+export default function Circle() {
 
     const { colorDistances, colors } =  useSelector(selectColors);
 

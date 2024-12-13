@@ -8,4 +8,10 @@ export const styles = StyleSheet.create({
         columnGap: 4,
         rowGap: 4,
       },
+    ImagesContainer: {
+        flex: 1,
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
+    }
 });
