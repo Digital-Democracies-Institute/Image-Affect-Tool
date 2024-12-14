@@ -13,5 +13,9 @@ export const styles = StyleSheet.create({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center'
+    },
+    extraButtonStyle: {
+        height: 50, 
+        marginVertical: 10
     }
 });

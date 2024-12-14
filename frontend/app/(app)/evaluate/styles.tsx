@@ -23,4 +23,10 @@ export const styles = StyleSheet.create({
         flex: 3,
         justifyContent: 'center',
     },
+    leftArrow: {
+        justifyContent: 'flex-start'
+    },
+    rightArrow: {
+        justifyContent: 'flex-end'
+    }
 });

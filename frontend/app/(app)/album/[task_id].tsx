@@ -1,18 +1,19 @@
-import { View, ScrollView, ImageSourcePropType, SafeAreaView } from "react-native";
-import Header from "@/components/Header/Header";
-import { useState, useEffect } from "react";
-import { styles } from './styles';
-import ImageCard from "@/components/ImageCard/ImageCard";
-import axios from 'axios';
-import { useLocalSearchParams } from "expo-router";
-import { useSelector, useDispatch } from 'react-redux';
-import { setSessionImages, setSelectedImages } from '@/features/authentication/sessionSlice';
+// depedencies
+import { setSessionImages } from '@/features/authentication/sessionSlice';
 import { selectSession } from '@/features/authentication/sessionSlice';
 import { selectAuth } from "@/features/authentication/authSlice";
-import Button from "@/components/Button/Button";
-import { useRouter } from "expo-router";
+import { View, ScrollView, SafeAreaView } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSelector, useDispatch } from 'react-redux';
+import { useState, useEffect } from "react";
+import { styles } from './styles';
+import axios from 'axios';
 
-export default function PhotoAlbumScreen() {
+// components
+import ImageCard from "@/components/ImageCard/ImageCard";
+import Header from "@/components/Header/Header";
+
+export default function AlbumScreen() {
 
     const router = useRouter();
 
@@ -23,6 +24,8 @@ export default function PhotoAlbumScreen() {
     const { sessionImages } = useSelector(selectSession);
 
     const dispatch = useDispatch();
+
+    const [selected, setSelected] = useState(Array(sessionImages.length).fill(0));
 
     useEffect(() => {
         const getImages = async () => {
@@ -36,48 +39,43 @@ export default function PhotoAlbumScreen() {
                   "image_url": "https://image-affect.s3.ca-central-1.amazonaws.com/97045974-b904-4095-b3ee-b3e07cc0f92b-1",
                    "modified_at": "2024-12-06T14:50:33.645642Z"}
                 */
+               const data = res.data;
+               let selected: any = []
+                
+               // sets the array for what images have already been evaluated
+               // and displays check mark
+               data.forEach((element: any) => {
+                   if (element.affects.length > 0) {
+                       selected.push(1);
+                   } else {
+                       selected.push(0);
+                   }
+               });
+               setSelected(selected);
+
             } catch (e) {
                 console.error(e);
             }
         }        
         getImages();
     }, [])
-    
-    const [selected, setSelected] = useState(Array(sessionImages.length).fill(0));
-
-    const handleEvaluate = () => {
-        const selectedImagesSum = selected.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
-        if (selectedImagesSum  == 0 ) {
-            return;
-        }
-        const newSelectedImages: Array<object> = []
-        selected.forEach((item, index) => {
-            if (item === 1){
-                newSelectedImages.push(sessionImages[index]);
-            }
-        });
-        dispatch(setSelectedImages({selectedImages: newSelectedImages}));
-
-        router.push(`/evaluate/${0}`);
-    }
 
     return (
         <>
-            <Header />
+            <Header date={sessionImages.length > 0 ? sessionImages[0].created_at : ""}/>
             <SafeAreaView style={styles.ImagesContainer}>
             <ScrollView>
                 <View style={styles.scrollview}>
                 { sessionImages.length > 0 ? 
-                    sessionImages.map((item, index) => (
+                    sessionImages.map((item: any, index) => (
                     <View key={index}>
-                        <ImageCard imagePhoto={item.image_url} index={index} setSelect={setSelected} select={selected} />
+                        <ImageCard imagePhoto={item.image_url} index={index} select={selected} />
                     </View>              
                     )) :
                     <></>
                 }
                 </View>        
             </ScrollView>
-            <Button buttonName="Evaluate" handlePress={handleEvaluate} style={{height: 50, marginVertical: 10}}/>            
             </SafeAreaView>
         </>        
     );

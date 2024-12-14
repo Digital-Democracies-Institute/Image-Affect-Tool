@@ -5,7 +5,7 @@ import authReducer from './authSlice';
 import colorReducer from './colorSlice';
 import sessionReducer from './sessionSlice';
 import { configureStore } from '@reduxjs/toolkit';
-import storage from 'redux-persist/lib/storage'; 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import colorSlice from './colorSlice';
 
 function defaultReplacer(key: string, replaceCharacter: string) {
@@ -40,7 +40,7 @@ const persistColorConfig = {
 
 const persistSessionConfig = {
   key: 'session',
-  storage: storage,
+  storage: AsyncStorage,
 }
 
 const rootReducer =  combineReducers({

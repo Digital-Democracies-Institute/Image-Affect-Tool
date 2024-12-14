@@ -4,14 +4,12 @@ import { RootState } from './store';
 interface sessionState {
     session: Array<object>;
     sessionImages: Array<object>;
-    selectedImages: Array<object>;
     imageAffects: Array<object>;
 }
 
 const initialState: sessionState = {
     session: [],
     sessionImages: [],
-    selectedImages: [],
     imageAffects: [{}, {}, {}, {}, {}, {}, {}, {}]
 };
 
@@ -25,20 +23,14 @@ export const sessionSlice = createSlice({
     setSessionImages: (state, action) => {
       state.sessionImages = action.payload.sessionImages;
     },
-    setSelectedImages: (state, action) => {
-      state.selectedImages = action.payload.selectedImages;
-    },
     setAffect: (state, action) => {
       const { index, affects } = action.payload;
-      if (state.selectedImages.length <= index) {
-        return;
-      }
-      state.selectedImages[index].affects = affects;
+      state.sessionImages[index].affects = affects;
     }
   },
 });
 
-export const { setSession, setSessionImages, setSelectedImages, setAffect } = sessionSlice.actions;
+export const { setSession, setSessionImages, setAffect } = sessionSlice.actions;
 
 export const selectSession = (state: RootState) => state.sessions;
 

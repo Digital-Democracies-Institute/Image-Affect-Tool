@@ -11,7 +11,6 @@ export default function AuthLayout() {
       <Stack.Screen name="signin/index" />
       <Stack.Screen name="signup/index" />
       <Stack.Screen name="forgot/index" />
-      <Stack.Screen name="testpage/index" />
       <Stack.Screen name="pending/index" />
     </Stack>
   );

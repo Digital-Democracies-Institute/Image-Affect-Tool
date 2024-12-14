@@ -1,7 +1,10 @@
+// dependencies
 import { SafeAreaView, View, ScrollView,Text, Image } from 'react-native';
-import Button from '@/components/Button/Button';
 import { styles } from './styles';
 import { router } from 'expo-router';
+
+// components
+import Button from '@/components/Button/Button';
 
 export default function IntroScreen() {
   const navigateToSignin = () => {

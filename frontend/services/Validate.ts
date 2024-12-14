@@ -29,10 +29,6 @@ export const ValidatePassword = (password: string) => {
     if (password.length < 8) {
         return { res: false, error: "Password must contain at least 8 characters"};
     }
-    // const regex = /^\d+$/;
-    // if (!regex.test(password)) {
-    //     return { res: false, error: "Password can't be entirely numeric"};
-    // }
     return { res: true, error: "" };
 }
 

@@ -80,4 +80,14 @@ export const styles = StyleSheet.create({
         marginHorizontal: 0,
         marginVertical: 0,
       },
+      modal: {
+        flex: 1, 
+        justifyContent: 'center', 
+        alignItems: 'center',
+      },
+      modalContainer: {
+        flex: 1, 
+        justifyContent: 'center', 
+        alignItems: 'center'
+      }
 });

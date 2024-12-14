@@ -1,17 +1,12 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { useSelector } from 'react-redux';
-import { selectAuth } from '@/features/authentication/authSlice';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faUserCircle } from '@fortawesome/free-solid-svg-icons';
+// dependencies
+import { View, Text } from 'react-native';
 import { styles } from './styles';
+
+// components
 import Header from '@/components/Header/Header';
-import Button from '@/components/Button/Button';
-import { logout } from '@/features/authentication/authSlice';
-import { router } from 'expo-router';
-import { ScrollView } from 'react-native-gesture-handler';
 import ColorOption from '@/components/ColorOption/ColorOption';
 
-export default function Color() {
+export default function ColorScreen() {
 
     const emotions = [
             'Hopeful',
@@ -30,7 +25,9 @@ export default function Color() {
                 <Text style={styles.header}>Affect Colors</Text>
                 <View style={styles.colorList}>
                     {emotions.map((item, index) => (
+                        <View key={index}>
                         <ColorOption index={index} emotion={item} />
+                        </View>
                     ))}
                 </View>
             </View>

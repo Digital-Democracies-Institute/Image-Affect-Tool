@@ -10,11 +10,11 @@ export default function DropDown() {
             subtitle: "Upload to Extract Photos",
             link: "/(app)/gallery"
         },
-        {
-            title: "Evaluate",
-            subtitle: "Start from Last Photo",
-            link: "/(app)/evaluate"
-        },
+        // {
+        //     title: "Evaluate",
+        //     subtitle: "Start from Last Photo",
+        //     link: "/(app)/evaluate"
+        // },
         {
             title: "Visualizations",
             subtitle: "Affect Datas",

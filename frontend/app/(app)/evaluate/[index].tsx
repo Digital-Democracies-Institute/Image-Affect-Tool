@@ -2,7 +2,7 @@
 import { selectSession, setAffect } from "@/features/authentication/sessionSlice";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { View, Image, Dimensions, TouchableOpacity, LogBox} from 'react-native';
+import { View, Image, Dimensions, TouchableOpacity } from 'react-native';
 import { selectAuth } from "@/features/authentication/authSlice";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
@@ -16,8 +16,6 @@ import Circle from "@/components/Circle/Circle";
 import Header from "@/components/Header/Header";
 
 export default function EvaluateScreen() {
-  // remove after fixing log errors (just warnings for keys)
-  LogBox.ignoreAllLogs(); 
 
   const dispatch = useDispatch();
 
@@ -25,11 +23,11 @@ export default function EvaluateScreen() {
 
   const { token } = useSelector(selectAuth);
 
-  const { selectedImages } = useSelector(selectSession);
+  const { sessionImages } = useSelector(selectSession);
   
-  const currImage = selectedImages[index];
+  const currImage = sessionImages[index];
 
-  const affects = currImage.affects;
+  const affects: any = currImage.affects;
 
   const x0 = Dimensions.get('screen').width / 2;
   const y0 = Dimensions.get('screen').height *  1/4;
@@ -212,7 +210,7 @@ export default function EvaluateScreen() {
       // console.log(res.data);
       dispatch(setAffect({ "index": index, "affects": currAffects}));
 
-      if ( parseInt(index) + 1 >= selectedImages.length) {
+      if ( parseInt(index) + 1 >= sessionImages.length) {
         return;
       } else {
         router.replace(`/evaluate/${parseInt(index) + 1}`);
@@ -224,13 +222,13 @@ export default function EvaluateScreen() {
   }
   return (
       <>
-          <Header />
+          <Header date={sessionImages.length > 0 ? sessionImages[index].created_at : ""}/>
           <View style={styles.container}>
-          <TouchableOpacity onPress={goBackward}><FontAwesomeIcon icon={faChevronLeft} color="gray" size={33} style={{justifyContent: 'flex-start'}}/></TouchableOpacity>
+          <TouchableOpacity onPress={goBackward}><FontAwesomeIcon icon={faChevronLeft} color="gray" size={33} style={styles.leftArrow}/></TouchableOpacity>
               <View style={styles.imageContainer}>
                   <Image source={{ uri: `${currImage.image_url}` }} style={styles.image}/>
               </View>
-              <TouchableOpacity onPress={goForward}><FontAwesomeIcon icon={faChevronRight} color="gray" size={33} style={{justifyContent: 'flex-end'}}/></TouchableOpacity>
+              <TouchableOpacity onPress={goForward}><FontAwesomeIcon icon={faChevronRight} color="gray" size={33} style={styles.rightArrow}/></TouchableOpacity>
           </View>
           <View style={styles.wheelContainer}>
               { emotions }

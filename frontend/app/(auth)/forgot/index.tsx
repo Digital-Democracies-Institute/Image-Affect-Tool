@@ -1,13 +1,15 @@
-import { View, Text } from 'react-native';
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
+//dependencies
+import { View, Text, Alert } from 'react-native';
 import { useState } from 'react';
 import { styles } from './styles';
 import { Link } from 'expo-router';
 import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
-import { router } from 'expo-router';
+
+// components
+import InputField from '@/components/InputField/InputField';
+import Button from '@/components/Button/Button';
 
 export default function HomeScreen() {
   const [email, setEmail] = useState('');
@@ -21,10 +23,12 @@ export default function HomeScreen() {
     }
 
     try {
-      const res = await axios.post(`http://127.0.0.1:8000/instagram_scroll/api/change_password/`, data);
-      dispatch(login(res.data));
-      router.dismissAll();
-      router.push('/(app)/gallery');
+      // Uncomment this when reset password endpoint is fixed.
+      // const res = await axios.post(`http://127.0.0.1:8000/instagram_scroll/api/change_password/`, data);
+      // dispatch(login(res.data));
+      Alert.alert('Success', 'A reset email has been sent!', [
+        {text: 'Okay'},
+      ]);
     } catch (e) {
       console.error(e);
       return;

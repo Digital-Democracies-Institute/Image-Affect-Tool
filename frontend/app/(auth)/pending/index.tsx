@@ -1,12 +1,9 @@
+// dependencies
 import { View, Text } from 'react-native';
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
-import { useState } from 'react';
 import { styles } from './styles';
 import { Link } from 'expo-router';
 
 export default function HomeScreen() {
-  const [email, setEmail] = useState('');
   
   return (
     <View style={styles.container}>

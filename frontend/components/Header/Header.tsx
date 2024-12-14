@@ -1,14 +1,26 @@
-import { SafeAreaView, TouchableOpacity } from "react-native";
+// dependencies
+import { SafeAreaView, TouchableOpacity, Text, View } from "react-native";
+import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import { faArrowTurnDown } from "@fortawesome/free-solid-svg-icons";
 import IconButton from "../IconButton/IconButton";
-import { styles } from "./styles";
 import { useEffect, useState } from 'react';
-import DropDown from '@/components/DropDown/DropDown';
-import SettingsDropDown from '@/components/SettingsDropDown/SettingsDropDown';
+import { useRouter } from "expo-router";
+import { styles } from "./styles";
 
-export default function Header() {
+// components
+import SettingsDropDown from '@/components/SettingsDropDown/SettingsDropDown';
+import DropDown from '@/components/DropDown/DropDown';
+
+interface Header {
+    date?: string;
+}
+
+export default function Header({ date = "" }: Header) {
     const [openDropdown, setOpenDropdown] = useState(false);
     const [openSettings, setOpenSettings] = useState(false);
     const [openFocus, setOpenFocus] = useState(false);
+
+    const router = useRouter();
 
     useEffect(() => {}, [openFocus])
 
@@ -44,6 +56,16 @@ export default function Header() {
                 <></>
             }
             <IconButton iconName='faBars' open={openDropdown} handleOpen={handleOpenDropdown} />
+            { date !== "" ? 
+                <View style={styles.dateContainer}>
+                    <Text style={styles.date}>{new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</Text>
+                    <TouchableOpacity onPress={() => {router.back()}}>
+                        <FontAwesomeIcon icon={faArrowTurnDown} color={'white'} size={18} style={{ transform: [ { rotateZ: "90deg" }]}} />
+                    </TouchableOpacity>                    
+                </View>                
+                :
+                <></>
+            }
             <IconButton iconName='faGear' open={openSettings} handleOpen={handleOpenSetting} />
             { openFocus ? 
                 <TouchableOpacity onPress={handleFocus} style={styles.focus}/>

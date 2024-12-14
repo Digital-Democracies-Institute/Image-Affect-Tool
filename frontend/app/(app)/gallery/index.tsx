@@ -1,5 +1,5 @@
 // dependencies
-import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, ImageSourcePropType } from 'react-native';
+import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView } from 'react-native';
 import { selectSession } from '@/features/authentication/sessionSlice';
 import { setSession } from '@/features/authentication/sessionSlice';
 import { selectAuth } from '@/features/authentication/authSlice';
@@ -36,6 +36,7 @@ export default function GalleryScreen() {
     try {
       const res = await axios.get(`http://127.0.0.1/instagram_scroll/api/in_progress/`, { headers: { 'Authorization': `Token ${token}` }});
       if (res.data.length !== 2) {
+        // aren't able to get real time status of upload progress currently with endpoint
         setTimeout(getProgress, 30000);
       } else {
         setIsLoading(false);
@@ -80,8 +81,8 @@ export default function GalleryScreen() {
     </SafeAreaView>
     {isLoading && (
         <View style={styles.focus}>
-          <ActivityIndicator size="large" />
-          {uploadProgress > 0 && (
+          <ActivityIndicator size="large" style={{zIndex: 3}}/>
+          {uploadProgress === 0 && (
             <Text style={styles.uploadText}>{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
           )}
         </View>

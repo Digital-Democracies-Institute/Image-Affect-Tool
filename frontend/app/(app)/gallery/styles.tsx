@@ -59,6 +59,7 @@ export const styles = StyleSheet.create({
     color: 'white',
     fontSize: 28,
     textAlign: 'center',
-    fontFamily: 'Roboto'
+    fontFamily: 'Roboto',
+    zIndex: 3
   }
 });

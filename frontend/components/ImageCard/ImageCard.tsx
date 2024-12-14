@@ -1,40 +1,36 @@
-import { View, Image, ImageSourcePropType, TouchableOpacity, StyleProp }from 'react-native';
-import { styles } from './styles';
-import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { View, Image, ImageSourcePropType, TouchableOpacity }from 'react-native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { useState } from 'react';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { useRouter } from 'expo-router'
+import { styles } from './styles';
+
 
 interface ImageCard {
     imagePhoto: ImageSourcePropType;
     index: number;
-    setSelect: (list: number[]) => void;
     select: number[];
 }
 
-export default function ImageCard({ imagePhoto, index, setSelect, select }: ImageCard) {
+export default function ImageCard({ imagePhoto, index, select }: ImageCard) {
+    const router = useRouter();
 
-    const [isSelected, setIsSelected] = useState(false);
-
-    const handleSelect = () => {
-        const newSelect = [...select]; 
-        newSelect[index] = isSelected ? 0 : 1;
-        setSelect(newSelect); 
-        setIsSelected(!isSelected);
-    };
+    const navigateToEvaluate = () => {
+        router.push(`/(app)/evaluate/${index}`)
+    }
 
     return (
-        <TouchableOpacity onPress={handleSelect}>
+        <TouchableOpacity onPress={navigateToEvaluate}>
             <View style={styles.ImageContainer}>
                 <Image source={{ uri: imagePhoto }} style={styles.cardContainer}/>
                 {
-                isSelected ? 
-                <View style={{position: 'absolute', right: 0, bottom: 0, backgroundColor: '#D1B6F8', borderRadius: 5, padding: 5}}>
+                select[index] === 1 ? 
+                <View style={styles.checkIconContainer}>
                     <FontAwesomeIcon icon={faCheck} style={styles.checkIcon} size={28} color={'black'}/>
                 </View>
                 :
                 <></>
                 }
             </View>
-        </TouchableOpacity>
+        </TouchableOpacity>        
     );
 };

@@ -10,6 +10,13 @@ export const styles = StyleSheet.create({
     ImageContainer: {
         position: 'relative',
     },
+    checkIconContainer: {
+        position: 'absolute',
+        right: 0,
+        bottom: 0,
+        backgroundColor: '#D1B6F8',
+        borderRadius: 5, padding: 5
+    },
     checkIcon: {
         color: '#B3B3B3',
     },

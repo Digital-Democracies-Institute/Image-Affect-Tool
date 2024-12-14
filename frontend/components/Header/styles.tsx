@@ -20,5 +20,14 @@ export const styles = StyleSheet.create({
         opacity: 0.2,
         backgroundColor: 'black',
         zIndex: 2,
+    },
+    date: {
+        color: 'white',
+        fontFamily: 'Roboto',
+        fontSize: 18
+    },
+    dateContainer: {
+        flexDirection: 'row', 
+        columnGap: 10
     }
 });

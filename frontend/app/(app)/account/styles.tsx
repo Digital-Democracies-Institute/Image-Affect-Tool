@@ -39,5 +39,8 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 29,
         fontFamily: 'RobotoBold',
+    },
+    filler: {
+        flex: 1
     }
 });

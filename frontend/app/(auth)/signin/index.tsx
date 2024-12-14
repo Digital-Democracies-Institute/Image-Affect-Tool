@@ -1,15 +1,17 @@
+// dependencies
 import { View, Text } from 'react-native';
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
 import { useState } from 'react';
 import { Link, router } from 'expo-router';
 import { styles } from './styles';
 import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
-
 import { useSelector } from 'react-redux';
 import { selectAuth } from '@/features/authentication/authSlice';
+
+//components
+import InputField from '@/components/InputField/InputField';
+import Button from '@/components/Button/Button';
 
 export default function Signin() {
   const [username, setUsername] = useState('');
@@ -31,7 +33,7 @@ export default function Signin() {
       const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/login/`, data);
       if (router.canDismiss()) {
         router.dismissAll();
-        router.push('/(app)/gallery');
+        router.replace('/(app)/gallery');
       } else {
         router.replace('/(app)/gallery');
         
@@ -40,7 +42,6 @@ export default function Signin() {
       dispatch(login(res.data));
 
     } catch (e) {
-      console.error(e);
       setError(true);
       return;
     }

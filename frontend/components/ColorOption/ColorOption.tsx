@@ -44,8 +44,8 @@ export default function ColorOption({ index, emotion}: colorOption) {
                 </Text>
                 <View style={[styles.circle, {backgroundColor: colors[index]}]} />
             </View>
-            <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-                <Modal style={{flex: 1, justifyContent: 'center', alignItems: 'center'}} visible={showModal} animationType='slide'>
+            <View style={styles.modalContainer}>
+                <Modal style={styles.modal} visible={showModal} animationType='slide'>
                     <View style={styles.container}>
                         <View style={styles.pickerContainer}>
                         <ColorPicker

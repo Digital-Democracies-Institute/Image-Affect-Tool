@@ -4,8 +4,10 @@ import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { store, persistor } from "@/features/authentication/store";
 import { PersistGate } from 'redux-persist/integration/react'
+import { LogBox } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
+LogBox.ignoreAllLogs();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({

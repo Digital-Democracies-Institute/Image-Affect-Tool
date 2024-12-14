@@ -1,6 +1,5 @@
+// dependencies
 import { View, Text } from 'react-native';
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
 import { useState } from 'react';
 import { Link } from 'expo-router';
 import { styles } from './styles';
@@ -9,6 +8,10 @@ import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
 import { router } from "expo-router";
 import { ValidateEmail, ValidatePassword, ValidateReason, ValidateUsername } from '@/services/Validate';
+
+// components
+import InputField from '@/components/InputField/InputField';
+import Button from '@/components/Button/Button';
 
 export default function Signup() {
   const [username, setUsername] = useState('');
