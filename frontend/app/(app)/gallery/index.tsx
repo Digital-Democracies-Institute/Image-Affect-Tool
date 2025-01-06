@@ -1,0 +1,92 @@
+// dependencies
+import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView } from 'react-native';
+import { selectSession } from '@/features/authentication/sessionSlice';
+import { setSession } from '@/features/authentication/sessionSlice';
+import { selectAuth } from '@/features/authentication/authSlice';
+import { useSelector, useDispatch } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { styles } from './styles';
+import axios from 'axios';
+
+// components
+import Upload from '@/components/Upload/Upload';
+import Card from '@/components/Card/Card';
+import Header from '@/components/Header/Header';
+
+export default function GalleryScreen() {
+
+  const dispatch = useDispatch();
+
+  const { session } = useSelector(selectSession);
+
+  const { token } = useSelector(selectAuth);
+
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const selectImageSession = (index: number) => {
+    const task_id = session[index].task_id;
+
+    router.push(`/album/${task_id}`);
+  }
+
+  const getProgress = async () => {
+    try {
+      const res = await axios.get(`http://127.0.0.1/instagram_scroll/api/in_progress/`, { headers: { 'Authorization': `Token ${token}` }});
+      if (res.data.length !== 2) {
+        // aren't able to get real time status of upload progress currently with endpoint
+        setTimeout(getProgress, 30000);
+      } else {
+        setIsLoading(false);
+        setUploadProgress(0);
+      }
+    } catch (e) {
+      console.error(e);
+    }     
+  };
+
+  useEffect(() => {
+    const getSessions = async() => {
+      try {
+      const res = await axios.get(`http://127.0.0.1/image_affect/api/scroll-sessions/`, { headers: { 'Authorization': `Token ${token}` }});
+
+      dispatch(setSession({ session: res.data }));
+
+      } catch (e) {
+        console.error(e);
+      }    
+    }
+    getSessions();
+  }, []);
+
+  return (
+    <>
+    <Header />
+    <SafeAreaView style={session.length > 0 ? styles.historyContainer : styles.emptyContainer}>
+      <ScrollView>
+        <View style={[styles.scrollview, session.length == 0 ? styles.upload : {}]}>
+          <Upload setIsLoading={setIsLoading} setUploadProgress={setUploadProgress} getProgress={getProgress}/>
+          { session.length > 0 ? 
+            session.map((item: any, index) => (
+              <TouchableOpacity key={index} onPress={() => selectImageSession(index)}>
+                <Card imagePhoto={item.preview_images[0]} date={item.created_at} />
+              </TouchableOpacity>
+            )) :
+              <></>
+          }
+        </View>        
+      </ScrollView>
+    </SafeAreaView>
+    {isLoading && (
+        <View style={styles.focus}>
+          <ActivityIndicator size="large" style={{zIndex: 3}}/>
+          {uploadProgress === 0 && (
+            <Text style={styles.uploadText}>{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
+          )}
+        </View>
+    )}
+    </>    
+  );
+}
