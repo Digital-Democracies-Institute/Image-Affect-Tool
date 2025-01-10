@@ -30,7 +30,7 @@ export default function Signin() {
     }
 
     try {
-      const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/login/`, data);
+      const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/login/`, data);
       if (router.canDismiss()) {
         router.dismissAll();
         router.replace('/(app)/gallery');
