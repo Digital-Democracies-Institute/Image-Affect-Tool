@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
 import { useSelector } from 'react-redux';
 import { selectAuth } from '@/features/authentication/authSlice';
+import config from '../../../config';
 
 //components
 import InputField from '@/components/InputField/InputField';
