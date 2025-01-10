@@ -1,0 +1,12 @@
+version: '3'
+
+services:
+    nginx:
+        ports:
+            - "80:80"
+    server:
+        environment:
+            DEBUG: "True"
+    db:
+        ports:
+            - "5433:5432"  # exposing DB port for local development
