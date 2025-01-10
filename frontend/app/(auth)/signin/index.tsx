@@ -14,6 +14,29 @@ import config from '../../../config';
 import InputField from '@/components/InputField/InputField';
 import Button from '@/components/Button/Button';
 
+
+// Get CSRF token from cookie
+function getCsrfToken() {
+  const name = 'csrftoken=';
+  const decodedCookie = decodeURIComponent(document.cookie);
+  const ca = decodedCookie.split(';');
+  for(let i = 0; i < ca.length; i++) {
+    let c = ca[i].trim();
+    if (c.indexOf(name) === 0) {
+      return c.substring(name.length, c.length);
+    }
+  }
+  return '';
+}
+
+
+// Set up axios defaults
+axios.defaults.xsrfCookieName = 'csrftoken';
+axios.defaults.xsrfHeaderName = 'X-CSRFToken';
+axios.defaults.withCredentials = true;
+
+
+
 export default function Signin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +52,8 @@ export default function Signin() {
       "username": username,
       "password": password
     }
+
+    const csrfToken = getCsrfToken();
 
     try {
       const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/login/`, data);
