@@ -6,7 +6,7 @@ import axios from 'axios';
 import * as ImagePicker from 'expo-image-picker';
 import { useSelector } from 'react-redux';
 import { selectAuth } from '@/features/authentication/authSlice';
-const formData = require('form-data');
+//const formData = require('form-data');
 import { router } from 'expo-router';
 import { useState } from 'react';
 
