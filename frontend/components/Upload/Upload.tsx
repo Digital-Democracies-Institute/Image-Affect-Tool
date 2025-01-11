@@ -28,42 +28,37 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
             mediaTypes: ImagePicker.MediaTypeOptions.Videos,
             aspect: [4, 3],
             quality: 1,
-            // Add this to get the actual file
-            allowsEditing: true,
         });
     
         if (result.canceled) {
             return;
         }
     
-        const form = new FormData();
-        const fileUri = result.assets[0].uri;
-        // Ensure we have a filename
-        const filename = fileUri.split('/').pop() || 'video.mp4';
+        // Get file info
+        const uri = result.assets[0].uri;
+        const uriParts = uri.split('.');
+        const fileType = uriParts[uriParts.length - 1];
     
-        // Create a file object
-        const file = {
-            uri: fileUri,
-            type: 'video/mp4',
-            name: filename,
-        };
-    
-        // Append as a blob
-        form.append('video', file);
+        // Create FormData
+        const formData = new FormData();
+        
+        // Append as a blob with the correct structure
+        formData.append('video', {
+            uri,
+            name: `video.${fileType}`,
+            type: `video/${fileType}`,
+        } as any);  // TypeScript needs 'as any' here
     
         try {
             setIsLoading(true);
-            const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/upload/`, form, {
+            const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/upload/`, formData, {
                 ...axiosConfig,
                 headers: {
                     ...axiosConfig.headers,
                     'Authorization': `Token ${token}`,
-                    'Accept': 'application/json',
                     'Content-Type': 'multipart/form-data',
                 },
-                transformRequest: (data, headers) => {
-                    return data; // Prevent axios from trying to transform FormData
-                },
+                transformRequest: [(data) => data],  // Prevent axios from transforming FormData
                 onUploadProgress: (progressEvent) => {
                     const progress = (progressEvent.loaded / progressEvent.total) * 100;
                     setUploadProgress(progress);
@@ -73,10 +68,11 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
                 getProgress();
             }, 1000);
         } catch(e) {
-            console.error(e);
-            setIsLoading(false); // reset loading state on error
+            console.error('Upload error:', e);
+            setIsLoading(false);
         }
     }
+    
     return (
         <View>
             <TouchableOpacity onPress={handlePress} style={styles.uploadContainer}>
