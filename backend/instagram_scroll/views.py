@@ -124,9 +124,21 @@ class UploadVideoAPI(APIView):
         if not video_file:
             return Response({'error': 'No video file provided'}, status=status.HTTP_400_BAD_REQUEST)
 
+        # debug logging
+        print("Received video_file:", type(video_file))
+        print("Request data:", request.data)
+
+        # handle if video_file is a string
+        if isinstance(video_file, str):
+            # create a filename from timestamp or use a default name
+            from datetime import datetime
+            filename = f"video_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
+        else:
+            filename = video_file.name
+
         fs = FileSystemStorage(location=settings.MEDIA_ROOT)
-        filename = fs.save(video_file.name, video_file)
-        full_file_path = os.path.join(settings.MEDIA_ROOT, filename)
+        saved_filename = fs.save(filename, video_file)
+        full_file_path = os.path.join(settings.MEDIA_ROOT, saved_filename)
 
         process_video.delay(full_file_path, request.user.username)
 
