@@ -28,28 +28,41 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
             mediaTypes: ImagePicker.MediaTypeOptions.Videos,
             aspect: [4, 3],
             quality: 1,
+            // Add this to get the actual file
+            allowsEditing: true,
         });
     
         if (result.canceled) {
-            return
+            return;
         }
     
-        const form = new formData();
-        form.append('video', {
-            uri: result.assets[0].uri,
-            name: result.assets[0].fileName,
-            type: result.assets[0].type
-        });
+        const form = new FormData();
+        const fileUri = result.assets[0].uri;
+        // Ensure we have a filename
+        const filename = fileUri.split('/').pop() || 'video.mp4';
+    
+        // Create a file object
+        const file = {
+            uri: fileUri,
+            type: 'video/mp4',
+            name: filename,
+        };
+    
+        // Append as a blob
+        form.append('video', file);
     
         try {
             setIsLoading(true);
-            const res: any = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/upload/`, form, {
+            const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/upload/`, form, {
                 ...axiosConfig,
                 headers: {
                     ...axiosConfig.headers,
                     'Authorization': `Token ${token}`,
-                    // form data needs this content type
+                    'Accept': 'application/json',
                     'Content-Type': 'multipart/form-data',
+                },
+                transformRequest: (data, headers) => {
+                    return data; // Prevent axios from trying to transform FormData
                 },
                 onUploadProgress: (progressEvent) => {
                     const progress = (progressEvent.loaded / progressEvent.total) * 100;
