@@ -29,6 +29,8 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
             aspect: [4, 3],
             quality: 1,
         });
+
+        console.log('ImagePicker result:', result);
     
         if (result.canceled) {
             return;
