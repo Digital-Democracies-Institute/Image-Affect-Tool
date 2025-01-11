@@ -10,6 +10,9 @@ const formData = require('form-data');
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import config from '../../config';
+import { axiosConfig } from '../../utils/axios-config';
+
 interface Upload {
     setIsLoading: (x: boolean) => void;
     setUploadProgress: (x: number) => void;
@@ -26,35 +29,39 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
             aspect: [4, 3],
             quality: 1,
         });
-
+    
         if (result.canceled) {
             return
         }
-
+    
         const form = new formData();
         form.append('video', {
             uri: result.assets[0].uri,
             name: result.assets[0].fileName,
             type: result.assets[0].type
         });
-
-        const headers = {
-            Authorization: 'Token ' + token,
-        };
-        try { 
-            setIsLoading(true); 
-            const res: any = await axios.post('http://127.0.0.1/instagram_scroll/api/upload/', form, {
-                headers,
-                onUploadProgress: (progressEvent) => {
-                  const progress = (progressEvent.loaded / progressEvent.total) * 100;
-                  setUploadProgress(progress);
+    
+        try {
+            setIsLoading(true);
+            const res: any = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/upload/`, form, {
+                ...axiosConfig,
+                headers: {
+                    ...axiosConfig.headers,
+                    'Authorization': `Token ${token}`,
+                    // form data needs this content type
+                    'Content-Type': 'multipart/form-data',
                 },
-              });
+                onUploadProgress: (progressEvent) => {
+                    const progress = (progressEvent.loaded / progressEvent.total) * 100;
+                    setUploadProgress(progress);
+                },
+            });
             setTimeout(() => {
                 getProgress();
             }, 1000);
         } catch(e) {
             console.error(e);
+            setIsLoading(false); // reset loading state on error
         }
     }
     return (

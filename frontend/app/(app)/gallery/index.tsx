@@ -9,6 +9,9 @@ import { router } from 'expo-router';
 import { styles } from './styles';
 import axios from 'axios';
 
+import config from '../../../config';
+import { axiosConfig } from '../../../utils/axios-config';
+
 // components
 import Upload from '@/components/Upload/Upload';
 import Card from '@/components/Card/Card';
@@ -34,9 +37,14 @@ export default function GalleryScreen() {
 
   const getProgress = async () => {
     try {
-      const res = await axios.get(`http://127.0.0.1/instagram_scroll/api/in_progress/`, { headers: { 'Authorization': `Token ${token}` }});
+      const res = await axios.get(`${config.apiBaseUrl}/instagram_scroll/api/in_progress/`, {
+        ...axiosConfig,
+        headers: {
+          ...axiosConfig.headers,
+          'Authorization': `Token ${token}`
+        }
+      });
       if (res.data.length !== 2) {
-        // aren't able to get real time status of upload progress currently with endpoint
         setTimeout(getProgress, 30000);
       } else {
         setIsLoading(false);
@@ -44,16 +52,20 @@ export default function GalleryScreen() {
       }
     } catch (e) {
       console.error(e);
-    }     
-  };
+    }    
+};
 
   useEffect(() => {
     const getSessions = async() => {
       try {
-      const res = await axios.get(`http://127.0.0.1/image_affect/api/scroll-sessions/`, { headers: { 'Authorization': `Token ${token}` }});
-
-      dispatch(setSession({ session: res.data }));
-
+        const res = await axios.get(`${config.apiBaseUrl}/image_affect/api/scroll-sessions/`, {
+          ...axiosConfig,
+          headers: {
+            ...axiosConfig.headers,
+            'Authorization': `Token ${token}`
+          }
+        });
+        dispatch(setSession({ session: res.data }));
       } catch (e) {
         console.error(e);
       }    

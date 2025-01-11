@@ -23,9 +23,17 @@ http://localhost/instagram_scroll/
 
 ---
 ### If on the production server, run:
-    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
-#### Then navigate to https://image-archiver.digitaldemocracies.org/admin
+#### after running git pull, do the following to update the front end
+- `cd /home/ubuntu/df-digital-tool-containers/frontend`
+- `npm run web-build`
+- `sudo cp -r dist/* /var/www/html/`
+
+
+#### Then navigate to https://image-archiver.digitaldemocracies.org/
+
+#### After creating an account, you can approve it through https://image-archiver.digitaldemocracies.org/admin/ via the admin username and password that you created in the .env file.
 ---
 
 ## Run without Docker: For Development
