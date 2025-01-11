@@ -120,6 +120,8 @@ class UploadVideoAPI(APIView):
     parser_classes = (MultiPartParser, FormParser)
 
     def post(self, request, *args, **kwargs):
+        print("request.FILES:", request.FILES)
+        print("request.data:", request.data)
         video_file = request.data.get('video')
         if not video_file:
             return Response({'error': 'No video file provided'}, status=status.HTTP_400_BAD_REQUEST)
@@ -127,6 +129,11 @@ class UploadVideoAPI(APIView):
         # debug logging
         print("Received video_file:", type(video_file))
         print("Request data:", request.data)
+
+        # trying .FILES first
+        video_file = request.FILES.get('video')
+        if not video_file:
+            return Response({'error': 'No video file provided'}, status=400)
 
         # handle if video_file is a string
         if isinstance(video_file, str):

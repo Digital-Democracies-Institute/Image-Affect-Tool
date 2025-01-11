@@ -42,28 +42,28 @@ interface UploadProps {
       const uriParts = uri.split('.');
       const fileType = uriParts[uriParts.length - 1] || 'mp4';
   
-      // build FormData
-      const formData = new FormData();
-  
-      if (Platform.OS === 'web') {
-        // for a web browser, expo-image-picker returns a data URI like "data:video/mp4;base64,..."
-        // this converts that to a Blob before appending to FormData.
-        try {
-          const response = await fetch(uri); // fetch the base64 data URI
-          const blob = await response.blob(); // convert to actual Blob
-          formData.append('video', blob, `video.${fileType}`);
-        } catch (error) {
-          console.error('Failed to convert data URI to Blob:', error);
-          return;
+       // we'll build a FormData differently on web vs. native
+        const formData = new FormData();
+
+        if (Platform.OS === 'web') {
+            // we have a data URI like "data:video/mp4;base64,AAAA..."
+            // convert that base64 data URI -> Blob
+            const response = await fetch(uri);
+            const blob = await response.blob();
+
+            // then wrap Blob in a File, providing name + type
+            const file = new File([blob], 'video.mp4', { type: 'video/mp4' });
+            formData.append('video', file);
+        } else {
+            // on native (iOS/Android), { uri, name, type } works
+            const fileType = uri.split('.').pop() || 'mp4';
+            formData.append('video', {
+                uri,
+                name: `video.${fileType}`,
+                type: `video/${fileType}`,
+            });
         }
-      } else {
-        // On native iOS/Android, the { uri, name, type } approach works
-        formData.append('video', {
-          uri,
-          name: `video.${fileType}`,
-          type: `video/${fileType}`,
-        } as any); // TypeScript often needs "as any"
-      }
+
   
       try {
         setIsLoading(true);
@@ -84,7 +84,8 @@ interface UploadProps {
             },
           }
         );
-  
+
+        console.log('Upload success:', res.data);
         // If upload starts processing, poll or get progress
         setTimeout(() => {
           getProgress();
