@@ -55,10 +55,10 @@ export default function Upload({setIsLoading, setUploadProgress, getProgress}: U
                 ...axiosConfig,
                 headers: {
                     ...axiosConfig.headers,
-                    'Authorization': `Token ${token}`,
-                    'Content-Type': 'multipart/form-data',
+                    'Authorization': `Token ${token}`//,
+                    //'Content-Type': 'multipart/form-data',
                 },
-                transformRequest: [(data) => data],  // Prevent axios from transforming FormData
+                //transformRequest: [(data) => data],  // Prevent axios from transforming FormData
                 onUploadProgress: (progressEvent) => {
                     const progress = (progressEvent.loaded / progressEvent.total) * 100;
                     setUploadProgress(progress);
