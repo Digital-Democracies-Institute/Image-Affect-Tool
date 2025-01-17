@@ -1,4 +1,4 @@
-version: '3'
+# version: '3'
 
 networks:
   app-network:
@@ -6,6 +6,27 @@ networks:
 
 
 services:
+    frontend: 
+        build:
+            dockerfile: ./frontend/Dockerfile
+            context: .
+            args:
+                - NODE_ENV=development
+        environment:
+            - NODE_ENV=development
+        tty: true
+        ports:
+            - '19006:19006'
+            - '19001:19001'
+            - '19002:19002'
+        volumes:
+            - ./frontend:/opt/frontend/app/web
+            - ./frontend:/opt/frontend/app:delegated
+            - ./frontend/package.json:/opt/frontend/package.json
+            - ./frontend/package-lock.json:/opt/frontend/package-lock.json
+            - notused:/opt/frontend/app/node_modules
+        healthcheck:
+            disable: true
     nginx:
         platform: linux/amd64
         restart: always
@@ -111,3 +132,4 @@ volumes:
     postgres_data: {}
     media_volume:
         name: df-digital-tool-containers_media_volume
+    notused:
