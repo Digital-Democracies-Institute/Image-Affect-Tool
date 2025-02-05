@@ -8,10 +8,34 @@ import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
 import { useSelector } from 'react-redux';
 import { selectAuth } from '@/features/authentication/authSlice';
+import config from '../../../config';
 
 //components
 import InputField from '@/components/InputField/InputField';
 import Button from '@/components/Button/Button';
+
+
+// Get CSRF token from cookie
+function getCsrfToken() {
+  const name = 'csrftoken=';
+  const decodedCookie = decodeURIComponent(document.cookie);
+  const ca = decodedCookie.split(';');
+  for(let i = 0; i < ca.length; i++) {
+    let c = ca[i].trim();
+    if (c.indexOf(name) === 0) {
+      return c.substring(name.length, c.length);
+    }
+  }
+  return '';
+}
+
+
+// Set up axios defaults
+axios.defaults.xsrfCookieName = 'csrftoken';
+axios.defaults.xsrfHeaderName = 'X-CSRFToken';
+axios.defaults.withCredentials = true;
+
+
 
 export default function Signin() {
   const [username, setUsername] = useState('');
@@ -29,8 +53,10 @@ export default function Signin() {
       "password": password
     }
 
+    const csrfToken = getCsrfToken();
+
     try {
-      const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/login/`, data);
+      const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/login/`, data);
       if (router.canDismiss()) {
         router.dismissAll();
         router.replace('/(app)/gallery');

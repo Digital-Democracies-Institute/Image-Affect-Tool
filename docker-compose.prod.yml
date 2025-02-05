@@ -1,0 +1,11 @@
+version: '3'
+
+services:
+    nginx:
+        ports:
+            - "8050:80" # using port 8050 to integrate with the prod server's nginx reverse proxy
+    server:
+        environment:
+            DEBUG: "False"
+    db:
+        ports: []  # not exposing DB port in production

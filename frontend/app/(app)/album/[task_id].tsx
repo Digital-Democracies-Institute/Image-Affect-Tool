@@ -9,6 +9,9 @@ import { useState, useEffect } from "react";
 import { styles } from './styles';
 import axios from 'axios';
 
+import config from '../../../config';
+import { axiosConfig } from '../../../utils/axios-config';
+
 // components
 import ImageCard from "@/components/ImageCard/ImageCard";
 import Header from "@/components/Header/Header";
@@ -30,7 +33,13 @@ export default function AlbumScreen() {
     useEffect(() => {
         const getImages = async () => {
             try {
-                const res = await axios.get(`http://127.0.0.1/image_affect/api/images/${task_id}/`, { headers: { 'Authorization': `Token ${token}` }});
+                const res = await axios.get(`${config.apiBaseUrl}/image_affect/api/images/${task_id}/`, {
+                    ...axiosConfig,
+                    headers: {
+                        ...axiosConfig.headers,
+                        'Authorization': `Token ${token}`
+                    }
+                });
                 dispatch(setSessionImages({sessionImages: res.data}));
                 /* {"affects": [], 
                 "affects_cache": null,

@@ -5,7 +5,7 @@ from instagram_scroll.models import TaskMetadata
 class ImageAffectSerializer(serializers.ModelSerializer):
     class Meta:
         model = ImageAffect
-        fields = ['id', 'affects', 'percentage', 'x', 'y', 'path_data']
+        fields = ['id', 'emotion', 'percentage', 'x', 'y', 'path_data']
 
 class UserImageSerializer(serializers.ModelSerializer):
     affects = ImageAffectSerializer(many=True, read_only=True)

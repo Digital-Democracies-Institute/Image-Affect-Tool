@@ -7,6 +7,9 @@ import axios from 'axios';
 import { selectAuth } from '@/features/authentication/authSlice';
 import { styles } from './styles';
 
+import config from '../../../config';
+import { axiosConfig } from '../../../utils/axios-config';
+
 // components
 import Header from '@/components/Header/Header';
 import SubHeader from '@/components/SubHeader/SubHeader';
@@ -22,9 +25,19 @@ export default function imageWallScreen() {
 
     useEffect(() => {
         const getWallImages = async () => {
-            const res = await axios.get(`http://127.0.0.1/image_affect/api/images-wall/${task_id}/`, { headers: { 'Authorization': `Token ${token}` }});
-            setWallImages(res.data.images);
-            console.log(res.data);
+            try {
+                const res = await axios.get(`${config.apiBaseUrl}/image_affect/api/images-wall/${task_id}/`, {
+                    ...axiosConfig,
+                    headers: {
+                        ...axiosConfig.headers,
+                        'Authorization': `Token ${token}`
+                    }
+                });
+                setWallImages(res.data.images);
+                console.log(res.data);
+            } catch (e) {
+                console.error(e);
+            }
         };
         getWallImages();
     }, [])

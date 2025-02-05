@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useState, useEffect } from 'react';
 import { styles } from "./styles";
 import axios from "axios";
+import config from '../../../config';
 
 // components
 import EmotionPill from "@/components/EmotionPill/EmotionPill";
@@ -187,7 +188,8 @@ export default function EvaluateScreen() {
         "affects": currAffects
       };
       // const res = await axios.post(`http://127.0.0.1/image_affect/api/images/${currImage.id}/affects/`, data ,{ headers: { 'Authorization': `Token ${token}` }});
-      // console.log(res.data);
+      const res = await axios.post(`${config.apiBaseUrl}/image_affect/api/images/${currImage.id}/affects/`, data ,{ headers: { 'Authorization': `Token ${token}` }});
+      console.log(res.data);
       dispatch(setAffect({ "index": index, "affects": currAffects}));
 
       if ( parseInt(index) - 1 < 0 ) {
@@ -208,6 +210,9 @@ export default function EvaluateScreen() {
       };
       // const res = await axios.post(`http://127.0.0.1/image_affect/api/images/${currImage.id}/affects/`, data ,{ headers: { 'Authorization': `Token ${token}` }});
       // console.log(res.data);
+      const res = await axios.post(`${config.apiBaseUrl}/image_affect/api/images/${currImage.id}/affects/`, data ,{ headers: { 'Authorization': `Token ${token}` }});
+      console.log(res.data);
+
       dispatch(setAffect({ "index": index, "affects": currAffects}));
 
       if ( parseInt(index) + 1 >= sessionImages.length) {

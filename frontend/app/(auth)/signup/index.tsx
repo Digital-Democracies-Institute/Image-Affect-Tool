@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { login } from '@/features/authentication/authSlice';
 import { router } from "expo-router";
 import { ValidateEmail, ValidatePassword, ValidateReason, ValidateUsername } from '@/services/Validate';
+import config from '../../../config';
 
 // components
 import InputField from '@/components/InputField/InputField';
@@ -69,7 +70,7 @@ export default function Signup() {
         "request_reason": reason
       }
       try {
-        const res = await axios.post(`http://127.0.0.1/instagram_scroll/api/register/`, data);
+        const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/register/`, data);
         dispatch(login(data));
 
       } catch (e) {
