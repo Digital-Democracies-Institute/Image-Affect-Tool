@@ -19,6 +19,7 @@ export const styles = StyleSheet.create({
         flex: 1,
         objectFit: 'contain',
         position: 'relative',
+        opacity: 1,
     },
     wheelContainer: {
         flex: 3,
