@@ -62,3 +62,7 @@ Open a new Terminal window and run:
 
 Navigate to i.e. http://127.0.0.1:8050/instagram_scroll/
 You should see the Upload UI
+
+Get around the CORS error:  
+
+```open -n -a /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --args --user-data-dir="/tmp/chrome_dev_test" --disable-web-security```
