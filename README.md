@@ -18,8 +18,14 @@ If there is a container running, open a new Terminal window and run:
 Then run the ```docker-compose build``` and ```docker-compose up``` commands again.
 
 Once the containers are up and operational, you will need to navigate to: 
-http://localhost/ and then to the app directory, i.e. instagram_scroll/
-http://localhost/instagram_scroll/
+```http://localhost:8081``` -- this where the frontend of the project is accessed
+```http://localhost/admin``` -- this is where the django admin screen is accessed
+
+Get around the CORS error:  
+
+```open -n -a /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --args --user-data-dir="/tmp/chrome_dev_test" --disable-web-security```
+
+If you see a 502 bad gateway nginx error, remove and kill all containers and run the build again 
 
 ---
 ### If on the production server, run:
@@ -62,3 +68,4 @@ Open a new Terminal window and run:
 
 Navigate to i.e. http://127.0.0.1:8050/instagram_scroll/
 You should see the Upload UI
+
