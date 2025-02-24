@@ -1,4 +1,2 @@
 .env
-*.pyc
-.DS_Store
-__pycache__/
+api_examples_mel.txt

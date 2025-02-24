@@ -200,7 +200,7 @@ def process_video(self, file_path, username):
         area = width * height
         
         # Check if the area is less than or equal to 800000 pixels
-        if area <= 658500:
+        if area <= 800000:
             # If yes, delete the file
             os.remove(img_path)
             print(f"Deleted {img_path} as its area ({area} pixels) is less than or equal to 800000 pixels.")
