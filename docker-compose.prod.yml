@@ -9,3 +9,6 @@ services:
             DEBUG: "False"
     db:
         ports: []  # not exposing DB port in production
+    frontend:
+        # Disable the frontend container in production. Only port 443 through the server nginx (reverse-proxied on port 8050) will be used.
+        command: ["echo", "Frontend disabled in production"]

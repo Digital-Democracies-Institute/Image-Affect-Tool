@@ -8,16 +8,20 @@ export const styles = StyleSheet.create({
     },
     imageContainer: {
         flex: 1,
-        // justifyContent: 'center',
-        // alignItems: 'center',
         paddingBottom: 20,
         marginHorizontal: 20,
         borderBottomColor: 'white',
-        borderBottomWidth: 1,        
+        borderBottomWidth: 1,
+        minHeight: 400,  // ensuring container has height
+        position: 'relative',  // added this
+        overflow: 'hidden',    // added this
     },
     image: {
         flex: 1,
         objectFit: 'contain',
+        width: '100%',        // added explicit width
+        height: '100%',       // added explicit height
+        opacity: 1,
     },
     wheelContainer: {
         flex: 3,
