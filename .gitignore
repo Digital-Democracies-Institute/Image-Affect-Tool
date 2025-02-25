@@ -1,2 +1,6 @@
 .env
 api_examples_mel.txt
+*.pyc
+.DS_Store
+__pycache__/
+backend/static/
