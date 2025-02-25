@@ -23,8 +23,9 @@ export default function IntroScreen() {
                 <Image resizeMode="contain" style={styles.image} source={require('../../../assets/images/ChevronsDown.png')} height={12}/>
             </View>
             <View style={[styles.container, {justifyContent: 'space-between'}]}>
-                <Text style={styles.text}>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla pretium sagittis massa, vel tincidunt ipsum facilisis ac. Pellentesque habitant morbi tristique senectus et netus.</Text>                
-                <View>
+                <Text style={styles.text}>A tool for you to record and revisit your emotional reactions to online content. We offer several visualization modes to explore the impact of online content at the individual and collective level. This is a non-commercial artistic and educational project.
+                </Text>                
+                <View>≈
                   <Button buttonName={"Explore"} handlePress={navigateToSignin}/>
                 </View>                
             </View>            
