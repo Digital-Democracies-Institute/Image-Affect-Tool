@@ -6,7 +6,7 @@ export default function DropDown() {
 
     const items = [
         {
-            title: "Upload Video",
+            title: "Upload Video / Gallery",
             subtitle: "Upload to Extract Photos",
             link: "/(app)/gallery"
         },
