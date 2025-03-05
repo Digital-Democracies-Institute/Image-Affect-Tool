@@ -57,6 +57,10 @@ export default function Signin() {
 
     try {
       const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/login/`, data);
+      // store the data in localStorage
+      localStorage.setItem('data', res.data);
+      console.log(res.data);
+
       if (router.canDismiss()) {
         router.dismissAll();
         router.replace('/(app)/gallery');
@@ -64,8 +68,10 @@ export default function Signin() {
         router.replace('/(app)/gallery');
         
       }
-
-      dispatch(login(res.data));
+      
+      dispatch(
+        login(res.data)
+      );
 
     } catch (e) {
       setError(true);
