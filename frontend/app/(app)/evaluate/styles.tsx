@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
         marginHorizontal: 20,
         borderBottomColor: 'white',
         borderBottomWidth: 1,
-        minHeight: 400,  // ensuring container has height
+        minHeight: 320,  // ensuring container has height
         position: 'relative',  // added this
         overflow: 'hidden',    // added this
     },

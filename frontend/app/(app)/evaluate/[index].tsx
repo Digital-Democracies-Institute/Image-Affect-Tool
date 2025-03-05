@@ -15,6 +15,7 @@ import config from '../../../config';
 import EmotionPill from "@/components/EmotionPill/EmotionPill";
 import Circle from "@/components/Circle/Circle";
 import Header from "@/components/Header/Header";
+import { ScrollView } from 'react-native';
 
 export default function EvaluateScreen() {
 
@@ -31,7 +32,7 @@ export default function EvaluateScreen() {
   const affects: any = currImage.affects;
 
   const x0 = Dimensions.get('screen').width / 2;
-  const y0 = Dimensions.get('screen').height *  1/4;
+  const y0 = Dimensions.get('screen').height *  .269;
   const r = 150;
 
   const [emotions, setEmotions] = useState([]);
@@ -226,7 +227,12 @@ export default function EvaluateScreen() {
     }
   }
   return (
-      <>
+    <ScrollView
+    style={{ flex: 1 }}
+    contentContainerStyle={{ flexGrow: 1 }}
+    bounces={false}
+    scrollEnabled={false}
+    >
           <Header date={sessionImages.length > 0 ? sessionImages[index].created_at : ""}/>
           <View style={styles.container}>
           <TouchableOpacity onPress={goBackward}><FontAwesomeIcon icon={faChevronLeft} color="gray" size={33} style={styles.leftArrow}/></TouchableOpacity>
@@ -239,6 +245,6 @@ export default function EvaluateScreen() {
               { emotions }
               <Circle index={index}/>
           </View>
-      </>
+      </ScrollView>
   );
 }
