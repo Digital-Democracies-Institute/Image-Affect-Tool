@@ -11,4 +11,6 @@ urlpatterns = [
     path('api/images/<int:image_id>/affects/', views.UpdateImageAffectsView.as_view(), name='update-affects'),
     path('api/affects/<int:affect_id>/path/', views.SaveAffectPathView.as_view(), name='save-affect-path'),
     path('api/images/<int:image_id>/affects/get/', views.GetImageAffectsView.as_view(), name='get-affects'),
+
+    path('api/images-extra/<str:task_id>/', views.ImagesDetailExtraAPI.as_view(), name='images-detail-extra'),
 ]
