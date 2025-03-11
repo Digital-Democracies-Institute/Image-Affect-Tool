@@ -31,8 +31,8 @@ export default function EvaluateScreen() {
 
   const affects: any = currImage.affects;
 
-  const x0 = Dimensions.get('screen').width / 2;
-  const y0 = Dimensions.get('screen').height *  .269;
+  const x0 = Dimensions.get('window').width / 2;
+  const y0 = Dimensions.get('window').height *  .269;
   const r = 150;
 
   const [emotions, setEmotions] = useState([]);
