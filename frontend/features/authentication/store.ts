@@ -30,12 +30,12 @@ const secureStorage = createSecureStore();
 
 const persistConfig = {
   key: 'auth',
-  storage: secureStorage,
+  storage: AsyncStorage,
 }
 
 const persistColorConfig = {
   key: 'colors',
-  storage: secureStorage,
+  storage: AsyncStorage,
 }
 
 const persistSessionConfig = {
