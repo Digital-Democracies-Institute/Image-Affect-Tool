@@ -25,7 +25,7 @@ export default function IntroScreen() {
             <View style={[styles.container, {justifyContent: 'space-between'}]}>
                 <Text style={styles.text}>A tool for you to record and revisit your emotional reactions to online content. We offer several visualization modes to explore the impact of online content at the individual and collective level. This is a non-commercial artistic and educational project.
                 </Text>                
-                <View>≈
+                <View>
                   <Button buttonName={"Explore"} handlePress={navigateToSignin}/>
                 </View>                
             </View>            
