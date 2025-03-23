@@ -81,9 +81,13 @@ export default function GalleryScreen() {
         <View style={[styles.scrollview, session.length == 0 ? styles.upload : {}]}>
           <Upload setIsLoading={setIsLoading} setUploadProgress={setUploadProgress} getProgress={getProgress}/>
           { session.length > 0 ? 
-            session.map((item: any, index) => (
+            session.map((item, index) => (
               <TouchableOpacity key={index} onPress={() => selectImageSession(index)}>
-                <Card imagePhoto={item.preview_images[0]} date={item.created_at} />
+                <Card 
+                  imagePhoto={item.preview_images[0]} 
+                  date={item.created_at} 
+                  taskId={session[index].task_id}
+                />
               </TouchableOpacity>
             )) :
               <></>
