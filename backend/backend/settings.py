@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     "instagram_scroll",           # new app
     "image_affect", # new app
+    "request_token", # django token request framework
 ]
 
 REST_FRAMEWORK = {
@@ -83,6 +84,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'request_token.middleware.RequestTokenMiddleware',
 ]
 
 ROOT_URLCONF = 'backend.urls'
