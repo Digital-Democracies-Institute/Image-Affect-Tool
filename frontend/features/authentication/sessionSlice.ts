@@ -1,20 +1,54 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { RootState } from './store';
+import { createSlice } from "@reduxjs/toolkit";
+import { RootState } from "./store";
 
-interface sessionState {
-    session: Array<object>;
-    sessionImages: Array<object>;
-    imageAffects: Array<object>;
-}
+export type Affect = {
+  id: number;
+  emotion: string;
+  percentage: number;
+  x: number;
+  y: number;
+  path_data: string | null;
+};
 
-const initialState: sessionState = {
-    session: [],
-    sessionImages: [],
-    imageAffects: [{}, {}, {}, {}, {}, {}, {}, {}]
+type AffectsCache = Record<
+  string,
+  {
+    x: number;
+    y: number;
+    percentage: number;
+  }
+>;
+
+type ImageAffect = {
+  id: number;
+  image_url: string;
+  affects_cache: AffectsCache | null;
+  affects: Affect[];
+  created_at: string;
+  modified_at: string;
+};
+
+type Session = {
+  task_id: string;
+  username: string;
+  status: "COMPLETED" | "IN_PROGRESS";
+  created_at: string;
+  completed_at: string | null;
+  preview_images: string[];
+};
+
+type SessionState = {
+  session: Session[];
+  sessionImages: ImageAffect[];
+};
+
+const initialState: SessionState = {
+  session: [],
+  sessionImages: [],
 };
 
 export const sessionSlice = createSlice({
-  name: 'sessions',
+  name: "sessions",
   initialState,
   reducers: {
     setSession: (state, action) => {
@@ -26,7 +60,7 @@ export const sessionSlice = createSlice({
     setAffect: (state, action) => {
       const { index, affects } = action.payload;
       state.sessionImages[index].affects = affects;
-    }
+    },
   },
 });
 
