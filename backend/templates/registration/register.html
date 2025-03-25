@@ -5,7 +5,13 @@
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Register</button>
+  <button type="submit">Submit registration request</button>
 </form>
+<h2>Already have a token?</h2>
+<form method="post">
+  {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}">
+    {{ form.as_p }}
+    <button type="submit">Register</button>
 <p>Already have an account? <a href="{% url 'login' %}">Log in here</a></p>
 {% endblock %}
