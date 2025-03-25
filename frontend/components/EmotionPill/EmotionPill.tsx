@@ -1,10 +1,12 @@
-import { View, Text, PanResponder, Animated, Dimensions, StyleSheet } from 'react-native';
-import { useRef, useMemo, useState, useEffect} from 'react';
-import { styles } from './styles';
-import { useSelector, useDispatch } from 'react-redux';
-import { selectColors, setColorDistance } from '@/features/authentication/colorSlice';
-import { setAffect } from "@/features/authentication/sessionSlice";
-
+import { View, Text, PanResponder, Animated, Easing } from "react-native";
+import { useRef, useMemo, useState, useEffect } from "react";
+import { styles } from "./styles";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  selectColors,
+  setColorDistance,
+} from "@/features/authentication/colorSlice";
+import { Affect } from "@/features/authentication/sessionSlice";
 
 interface EmotionPillProps {
   word: string;
@@ -13,116 +15,199 @@ interface EmotionPillProps {
   x0: number;
   y0: number;
   r: number;
-  granularAffects: [string];
+  granularAffects: string[];
   index: number;
-  currAffects: [object];
-  setcurrAffects: (x: object) => void;
+  currAffects: Affect[];
+  setcurrAffects: (x: Affect[]) => void;
 }
 
-export default function EmotionPill({ word, x, y, x0, y0, r, granularAffects, index, currAffects, setcurrAffects }: EmotionPillProps) {
+export default function EmotionPill({
+  word,
+  x,
+  y,
+  x0,
+  y0,
+  r,
+  granularAffects,
+  index,
+  currAffects,
+  setcurrAffects,
+}: EmotionPillProps) {
+  // Animation
+  const pan = useRef(new Animated.ValueXY()).current;
 
-  const pan = useRef(new Animated.ValueXY({ x: x, y: y})).current;
-  const [currX, setCurrX] = useState(x);
-  const [currY, setCurrY] = useState(y);
-  const [distance, setDistance] = useState(r);
-  const [currWord, setCurrWord] = useState(word);
-  const distances: [number] = useRef([]).current;
+  // Current position and word
+  const [pillPosition, setPillPosition] = useState({ x, y });
+  const [displayWord, setDisplayWord] = useState(word);
 
+  // Redux
   const { colors } = useSelector(selectColors);
-
   const dispatch = useDispatch();
 
+  // Calculate distance from center and update effects
   useEffect(() => {
-    if (distances.length > 0) {
-      return;
-    }
-    for (let i = granularAffects.length; i >= 0; i--) {
-      distances.push(r * ((i) / granularAffects.length));
-    }
-  }, [])
+    const dist = Math.sqrt(
+      Math.pow(pillPosition.x - x0, 2) + Math.pow(pillPosition.y - y0, 2)
+    );
 
-  useEffect(() => {
-    setDistance(Math.sqrt(Math.pow(currX - x0, 2) + Math.pow(currY - y0, 2)));
-  }, [currX, currY])
+    const inside = dist <= r;
 
-  useEffect(() => {
-    for (let i = 0; i < granularAffects.length; i++) {
-      if (i == 0 && distances[0] <= distance) {
-        setCurrWord(word);
-        return;
-      } else if (distances[i] < distance) {
-        setCurrWord(granularAffects[i - 1]);
-        return;
+    // Only apply color/word effects if inside circle
+    if (inside) {
+      // Calculate normalized distance (0 at center, 1 at edge)
+      const normDist = Math.min(dist / r, 1);
+
+      // Update color
+      dispatch(
+        setColorDistance({
+          index,
+          colorDistance: normDist,
+        })
+      );
+
+      // Update word based on distance from center
+      if (normDist < 1) {
+        // Map to appropriate granular affect
+        const segment = 1 / granularAffects.length;
+        let selectedWord = word;
+
+        for (let i = 0; i < granularAffects.length; i++) {
+          if (normDist < (i + 1) * segment) {
+            selectedWord = granularAffects[granularAffects.length - i - 1];
+            break;
+          }
+        }
+
+        setDisplayWord(selectedWord);
+
+        // Update affect percentage
+        const percentage = (1 - normDist) * 100;
+
+        // Prepare new affects array with proper structure
+        const newAffects = [...currAffects];
+
+        // Only include the essential properties expected by the API
+        const existing = newAffects[index];
+        newAffects[index] = {
+          ...existing,
+          emotion: selectedWord,
+          percentage: parseFloat(percentage.toFixed(2)),
+          x: pillPosition.x,
+          y: pillPosition.y,
+        };
+
+        setcurrAffects(newAffects);
       }
+    } else {
+      // Reset to original word if outside
+      setDisplayWord(word);
+
+      // Reset color effect
+      dispatch(
+        setColorDistance({
+          index,
+          colorDistance: 1.0,
+        })
+      );
+
+      // Prepare new affects array with proper structure
+      const newAffects = [...currAffects];
+
+      // Only include the essential properties expected by the API
+      const existing = newAffects[index];
+      newAffects[index] = {
+        ...existing,
+        emotion: word,
+        percentage: 0,
+        x: pillPosition.x,
+        y: pillPosition.y,
+      };
+
+      setcurrAffects(newAffects);
     }
-    setCurrWord(granularAffects[granularAffects.length - 1]);
-    return;
-  }, [distance]);
+  }, [pillPosition]);
 
-  useEffect(() => {
-    const normDistance = distance / r;
-    const data = { 
-      index: index,
-      colorDistance: normDistance,
-    }
-    
-    dispatch(setColorDistance(data));
-
-    var percentage = 0;
-    if (normDistance < 1) {
-      percentage = (1 - normDistance) * 100
-      percentage = parseFloat(percentage.toFixed(2))
-    }
-
-    const affect = {
-      "emotion": currWord,
-      "percentage": percentage,
-      "x": currX,
-      "y": currY,
-    }
-    currAffects[index] = affect
-    setcurrAffects([...currAffects]);
-
-  }, [distance]);
-
-  const hwidth = Dimensions.get('screen').width;
-  const fheight = (Dimensions.get('screen').height / 2);
-  const translateX = pan.x.interpolate({inputRange:[0, hwidth], outputRange: [0, hwidth], extrapolate: 'clamp'});
-  const translateY = pan.y.interpolate({inputRange:[0, fheight], outputRange: [0, fheight], extrapolate: 'clamp'});
-
-  const panResponder = useMemo(
-    () => PanResponder.create({
+  // Simple pan responder
+  const panResponder = useMemo(() => {
+    return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderGrant: (event, gestureState) => {
-        pan.setOffset({ x: pan.x._value, y: pan.y._value});
+
+      // When drag starts
+      onPanResponderGrant: () => {
+        // Store current position as offset
+        pan.setOffset({
+          x: pan.x._value,
+          y: pan.y._value,
+        });
+        pan.setValue({ x: 0, y: 0 });
       },
-      onPanResponderMove: (event, gestureState) => {
-        pan.setValue({ x: gestureState.dx, y: gestureState.dy});
-        setCurrX(event.nativeEvent.pageX);
-        setCurrY(event.nativeEvent.pageY - fheight);
+
+      // When dragging
+      onPanResponderMove: (_, gestureState) => {
+        // Update animated value
+        pan.setValue({
+          x: gestureState.dx,
+          y: gestureState.dy,
+        });
+
+        // Calculate absolute position for distance checks
+        const newX = x + pan.x._offset + gestureState.dx;
+        const newY = y + pan.y._offset + gestureState.dy;
+
+        // Update position
+        setPillPosition({ x: newX, y: newY });
       },
-      onPanResponderRelease: () => {
-        pan.flattenOffset();
+
+      // When drag ends
+      onPanResponderRelease: (_, gestureState) => {
+        // Get current position
+        const currentX = x + pan.x._offset + gestureState.dx;
+        const currentY = y + pan.y._offset + gestureState.dy;
+
+        // Check if inside circle
+        const dist = Math.sqrt(
+          Math.pow(currentX - x0, 2) + Math.pow(currentY - y0, 2)
+        );
+
+        if (dist <= r) {
+          // If inside, just stay there
+          pan.flattenOffset();
+        } else {
+          // Immediately update position state to prevent UI flicker
+          setPillPosition({ x, y });
+
+          // Then reset the offset
+          pan.setOffset({ x: 0, y: 0 });
+
+          // Simple animation directly back to zero offset
+          Animated.timing(pan, {
+            toValue: { x: 0, y: 0 },
+            duration: 150,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false,
+          }).start();
+        }
       },
-  }), []);
+    });
+  }, []);
 
   return (
     <Animated.View
-      style={StyleSheet.flatten([{
-        position: 'absolute',
-        top: y,
-        left: x,
-        zIndex: 3,
-      }, 
-      {
-        top: translateY,
-        left: translateX,
-      }])}
+      style={[
+        {
+          position: "absolute",
+          top: y,
+          left: x,
+          zIndex: 3,
+        },
+        {
+          transform: [{ translateX: pan.x }, { translateY: pan.y }],
+        },
+      ]}
       {...panResponder.panHandlers}
-      key={index}
     >
       <View style={[styles.pillContainer, { backgroundColor: colors[index] }]}>
-        <Text style={styles.pillText}>{currWord}</Text>
+        <Text style={styles.pillText}>{displayWord}</Text>
       </View>
     </Animated.View>
   );
