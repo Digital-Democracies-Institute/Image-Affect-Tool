@@ -158,7 +158,28 @@ export default function EvaluateScreen() {
   const r = 150;
 
   // Only store data in state, not components
-  const [currAffects, setcurrAffects] = useState<Affect[]>(affects);
+  const [currAffects, setcurrAffects] = useState(() => {
+    // Create a properly initialized array of 8 affects
+    const initialAffects = [];
+    
+    for (let i = 0; i < 8; i++) {
+      // Calculate position for each pill around the circle
+      const x = x0 + (r + 10) * Math.cos(2 * Math.PI * ((i + 1) / 8));
+      const y = y0 + (r + 10) * Math.sin(2 * Math.PI * ((i + 1) / 8));
+      
+      // Get existing data or create default
+      const existingAffect = affects?.length > i ? affects[i] : null;
+      
+      initialAffects.push({
+        emotion: affectList[i],
+        percentage: existingAffect?.percentage || 0,
+        x: existingAffect?.x || x,
+        y: existingAffect?.y || y
+      });
+    }
+    
+    return initialAffects;
+  });
 
   // Render emotion pills as a pure function
   const renderEmotionPills = () => {
