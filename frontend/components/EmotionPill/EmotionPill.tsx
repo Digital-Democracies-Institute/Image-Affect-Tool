@@ -83,19 +83,17 @@ export default function EmotionPill({
         // Update affect percentage
         const percentage = (1 - normDist) * 100;
 
-        // Prepare new affects array with proper structure
+        // Create a copy of the current affects array
         const newAffects = [...currAffects];
-
-        // Only include the essential properties expected by the API
-        const existing = newAffects[index];
+        
+        // Update the current affect with new values
         newAffects[index] = {
-          ...existing,
           emotion: selectedWord,
           percentage: parseFloat(percentage.toFixed(2)),
           x: pillPosition.x,
-          y: pillPosition.y,
+          y: pillPosition.y
         };
-
+        
         setcurrAffects(newAffects);
       }
     } else {
@@ -110,19 +108,17 @@ export default function EmotionPill({
         })
       );
 
-      // Prepare new affects array with proper structure
+      // Create a copy of the current affects array
       const newAffects = [...currAffects];
-
-      // Only include the essential properties expected by the API
-      const existing = newAffects[index];
+      
+      // Update the current affect with default values
       newAffects[index] = {
-        ...existing,
         emotion: word,
         percentage: 0,
         x: pillPosition.x,
-        y: pillPosition.y,
+        y: pillPosition.y
       };
-
+      
       setcurrAffects(newAffects);
     }
   }, [pillPosition]);
