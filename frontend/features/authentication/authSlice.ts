@@ -1,5 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { RootState } from './store';
+import { createSlice } from "@reduxjs/toolkit";
+import { RootState } from "./store";
 
 interface authState {
   token: string;
@@ -8,24 +8,24 @@ interface authState {
 }
 
 const initialState: authState = {
-    token: "",
-    user_id: "",
-    email: "",
+  token: "",
+  user_id: "",
+  email: "",
 };
 
 export const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     login: (state, action) => {
-        state.token = action.payload.token;
-        state.user_id = action.payload.user_id;
-        state.email = action.payload.email;
+      state.token = action.payload.token;
+      state.user_id = action.payload.user_id;
+      state.email = action.payload.email;
     },
-    logout: state => {
-        state.token = "";
-        state.user_id = "";
-        state.email = "";
+    logout: (state) => {
+      state.token = "";
+      state.user_id = "";
+      state.email = "";
     },
   },
 });

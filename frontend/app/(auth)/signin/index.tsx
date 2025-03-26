@@ -1,45 +1,41 @@
 // dependencies
-import { View, Text } from 'react-native';
-import { useState } from 'react';
-import { Link, router } from 'expo-router';
-import { styles } from './styles';
-import axios from 'axios';
-import { useDispatch } from 'react-redux';
-import { login } from '@/features/authentication/authSlice';
-import { useSelector } from 'react-redux';
-import { selectAuth } from '@/features/authentication/authSlice';
-import config from '../../../config';
+import { View, Text } from "react-native";
+import { useState } from "react";
+import { Link, router } from "expo-router";
+import { styles } from "./styles";
+import axios from "axios";
+import { useDispatch } from "react-redux";
+import { login } from "@/features/authentication/authSlice";
+import { useSelector } from "react-redux";
+import { selectAuth } from "@/features/authentication/authSlice";
+import config from "../../../config";
 
 //components
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
-
+import InputField from "@/components/InputField/InputField";
+import Button from "@/components/Button/Button";
 
 // Get CSRF token from cookie
 function getCsrfToken() {
-  const name = 'csrftoken=';
+  const name = "csrftoken=";
   const decodedCookie = decodeURIComponent(document.cookie);
-  const ca = decodedCookie.split(';');
-  for(let i = 0; i < ca.length; i++) {
+  const ca = decodedCookie.split(";");
+  for (let i = 0; i < ca.length; i++) {
     let c = ca[i].trim();
     if (c.indexOf(name) === 0) {
       return c.substring(name.length, c.length);
     }
   }
-  return '';
+  return "";
 }
 
-
 // Set up axios defaults
-axios.defaults.xsrfCookieName = 'csrftoken';
-axios.defaults.xsrfHeaderName = 'X-CSRFToken';
+axios.defaults.xsrfCookieName = "csrftoken";
+axios.defaults.xsrfHeaderName = "X-CSRFToken";
 axios.defaults.withCredentials = true;
 
-
-
 export default function Signin() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
 
   const { user_id, token, email } = useSelector(selectAuth);
@@ -47,59 +43,69 @@ export default function Signin() {
   const dispatch = useDispatch();
 
   const handleLogin = async () => {
-
     const data = {
-      "username": username,
-      "password": password
-    }
+      username: username,
+      password: password,
+    };
 
     const csrfToken = getCsrfToken();
 
     try {
-      const res = await axios.post(`${config.apiBaseUrl}/instagram_scroll/api/login/`, data);
+      const res = await axios.post(
+        `${config.apiBaseUrl}/instagram_scroll/api/login/`,
+        data,
+      );
       // store the data in localStorage
-      localStorage.setItem('data', res.data);
+      localStorage.setItem("data", res.data);
       console.log(res.data);
 
       if (router.canDismiss()) {
         router.dismissAll();
-        router.replace('/(app)/gallery');
+        router.replace("/(app)/gallery");
       } else {
-        router.replace('/(app)/gallery');
-        
+        router.replace("/(app)/gallery");
       }
-      
-      dispatch(
-        login(res.data)
-      );
 
+      dispatch(login(res.data));
     } catch (e) {
       setError(true);
       return;
     }
-
-  }
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.inputContainer}>
-        <InputField inputFieldName='Username' inputState={username} setInputState={setUsername} style={{marginBottom: 20 }}/>
-        <InputField inputFieldName='Password' inputState={password} setInputState={setPassword} />
+        <InputField
+          inputFieldName="Username"
+          inputState={username}
+          setInputState={setUsername}
+          style={{ marginBottom: 20 }}
+        />
+        <InputField
+          inputFieldName="Password"
+          inputState={password}
+          setInputState={setPassword}
+        />
       </View>
-      { error ? 
+      {error ? (
         <Text style={styles.errorText}>
           The username or password is incorrect.
         </Text>
-        : 
+      ) : (
         <></>
-      }
+      )}
       <View style={styles.buttonContainer}>
-        <Button buttonName='Log In' handlePress={handleLogin}/>
+        <Button buttonName="Log In" handlePress={handleLogin} />
         <View style={styles.linkContainer}>
-          <Link style={styles.link} push href='/forgot'>Forgot Password? </Link>
-          <Link style={styles.link} push href='/signup'>Create Account</Link>
-        </View>        
-      </View>            
+          <Link style={styles.link} push href="/forgot">
+            Forgot Password?{" "}
+          </Link>
+          <Link style={styles.link} push href="/signup">
+            Create Account
+          </Link>
+        </View>
+      </View>
     </View>
   );
 }

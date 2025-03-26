@@ -47,7 +47,7 @@ export default function EmotionPill({
   // Calculate distance from center and update effects
   useEffect(() => {
     const dist = Math.sqrt(
-      Math.pow(pillPosition.x - x0, 2) + Math.pow(pillPosition.y - y0, 2)
+      Math.pow(pillPosition.x - x0, 2) + Math.pow(pillPosition.y - y0, 2),
     );
 
     const inside = dist <= r;
@@ -62,7 +62,7 @@ export default function EmotionPill({
         setColorDistance({
           index,
           colorDistance: normDist,
-        })
+        }),
       );
 
       // Update word based on distance from center
@@ -85,15 +85,15 @@ export default function EmotionPill({
 
         // Create a copy of the current affects array
         const newAffects = [...currAffects];
-        
+
         // Update the current affect with new values
         newAffects[index] = {
           emotion: selectedWord,
           percentage: parseFloat(percentage.toFixed(2)),
           x: pillPosition.x,
-          y: pillPosition.y
+          y: pillPosition.y,
         };
-        
+
         setcurrAffects(newAffects);
       }
     } else {
@@ -105,20 +105,20 @@ export default function EmotionPill({
         setColorDistance({
           index,
           colorDistance: 1.0,
-        })
+        }),
       );
 
       // Create a copy of the current affects array
       const newAffects = [...currAffects];
-      
+
       // Update the current affect with default values
       newAffects[index] = {
         emotion: word,
         percentage: 0,
         x: pillPosition.x,
-        y: pillPosition.y
+        y: pillPosition.y,
       };
-      
+
       setcurrAffects(newAffects);
     }
   }, [pillPosition]);
@@ -162,7 +162,7 @@ export default function EmotionPill({
 
         // Check if inside circle
         const dist = Math.sqrt(
-          Math.pow(currentX - x0, 2) + Math.pow(currentY - y0, 2)
+          Math.pow(currentX - x0, 2) + Math.pow(currentY - y0, 2),
         );
 
         if (dist <= r) {

@@ -161,23 +161,23 @@ export default function EvaluateScreen() {
   const [currAffects, setcurrAffects] = useState(() => {
     // Create a properly initialized array of 8 affects
     const initialAffects = [];
-    
+
     for (let i = 0; i < 8; i++) {
       // Calculate position for each pill around the circle
       const x = x0 + (r + 10) * Math.cos(2 * Math.PI * ((i + 1) / 8));
       const y = y0 + (r + 10) * Math.sin(2 * Math.PI * ((i + 1) / 8));
-      
+
       // Get existing data or create default
       const existingAffect = affects?.length > i ? affects[i] : null;
-      
+
       initialAffects.push({
         emotion: affectList[i],
         percentage: existingAffect?.percentage || 0,
         x: existingAffect?.x || x,
-        y: existingAffect?.y || y
+        y: existingAffect?.y || y,
       });
     }
-    
+
     return initialAffects;
   });
 
@@ -206,7 +206,7 @@ export default function EvaluateScreen() {
           granularAffects={granularAffects[i]}
           currAffects={currAffects}
           setcurrAffects={setcurrAffects}
-        />
+        />,
       );
     }
 
@@ -222,7 +222,7 @@ export default function EvaluateScreen() {
       const res = await axios.post(
         `${config.apiBaseUrl}/image_affect/api/images/${currImage.id}/affects/`,
         data,
-        { headers: { Authorization: `Token ${token}` } }
+        { headers: { Authorization: `Token ${token}` } },
       );
       console.log(res.data);
       dispatch(setAffect({ index: index, affects: currAffects }));
@@ -245,7 +245,7 @@ export default function EvaluateScreen() {
       const res = await axios.post(
         `${config.apiBaseUrl}/image_affect/api/images/${currImage.id}/affects/`,
         data,
-        { headers: { Authorization: `Token ${token}` } }
+        { headers: { Authorization: `Token ${token}` } },
       );
       console.log(res.data);
 

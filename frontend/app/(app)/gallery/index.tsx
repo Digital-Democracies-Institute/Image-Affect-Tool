@@ -1,24 +1,30 @@
 // dependencies
-import { Text, View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView } from 'react-native';
-import { selectSession } from '@/features/authentication/sessionSlice';
-import { setSession } from '@/features/authentication/sessionSlice';
-import { selectAuth } from '@/features/authentication/authSlice';
-import { useSelector, useDispatch } from 'react-redux';
-import React, { useEffect, useState } from 'react';
-import { router } from 'expo-router';
-import { styles } from './styles';
-import axios from 'axios';
+import {
+  Text,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  SafeAreaView,
+} from "react-native";
+import { selectSession } from "@/features/authentication/sessionSlice";
+import { setSession } from "@/features/authentication/sessionSlice";
+import { selectAuth } from "@/features/authentication/authSlice";
+import { useSelector, useDispatch } from "react-redux";
+import React, { useEffect, useState } from "react";
+import { router } from "expo-router";
+import { styles } from "./styles";
+import axios from "axios";
 
-import config from '../../../config';
-import { axiosConfig } from '../../../utils/axios-config';
+import config from "../../../config";
+import { axiosConfig } from "../../../utils/axios-config";
 
 // components
-import Upload from '@/components/Upload/Upload';
-import Card from '@/components/Card/Card';
-import Header from '@/components/Header/Header';
+import Upload from "@/components/Upload/Upload";
+import Card from "@/components/Card/Card";
+import Header from "@/components/Header/Header";
 
 export default function GalleryScreen() {
-
   const dispatch = useDispatch();
 
   const { session } = useSelector(selectSession);
@@ -26,24 +32,27 @@ export default function GalleryScreen() {
   const { token } = useSelector(selectAuth);
 
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const selectImageSession = (index: number) => {
     const task_id = session[index].task_id;
 
     router.push(`/album/${task_id}`);
-  }
+  };
 
   const getProgress = async () => {
     try {
-      const res = await axios.get(`${config.apiBaseUrl}/instagram_scroll/api/in_progress/`, {
-        ...axiosConfig,
-        headers: {
-          ...axiosConfig.headers,
-          'Authorization': `Token ${token}`
-        }
-      });
+      const res = await axios.get(
+        `${config.apiBaseUrl}/instagram_scroll/api/in_progress/`,
+        {
+          ...axiosConfig,
+          headers: {
+            ...axiosConfig.headers,
+            Authorization: `Token ${token}`,
+          },
+        },
+      );
       if (res.data.length !== 2) {
         setTimeout(getProgress, 30000);
       } else {
@@ -52,57 +61,79 @@ export default function GalleryScreen() {
       }
     } catch (e) {
       console.error(e);
-    }    
-};
+    }
+  };
 
   useEffect(() => {
-    const getSessions = async() => {
+    const getSessions = async () => {
       try {
-        const res = await axios.get(`${config.apiBaseUrl}/image_affect/api/scroll-sessions/`, {
-          ...axiosConfig,
-          headers: {
-            ...axiosConfig.headers,
-            'Authorization': `Token ${token}`
-          }
-        });
+        const res = await axios.get(
+          `${config.apiBaseUrl}/image_affect/api/scroll-sessions/`,
+          {
+            ...axiosConfig,
+            headers: {
+              ...axiosConfig.headers,
+              Authorization: `Token ${token}`,
+            },
+          },
+        );
         dispatch(setSession({ session: res.data }));
       } catch (e) {
         console.error(e);
-      }    
-    }
+      }
+    };
     getSessions();
   }, []);
 
   return (
     <>
-    <Header />
-    <SafeAreaView style={session.length > 0 ? styles.historyContainer : styles.emptyContainer}>
-      <ScrollView>
-        <View style={[styles.scrollview, session.length == 0 ? styles.upload : {}]}>
-          <Upload setIsLoading={setIsLoading} setUploadProgress={setUploadProgress} getProgress={getProgress}/>
-          { session.length > 0 ? 
-            session.map((item, index) => (
-              <TouchableOpacity key={index} onPress={() => selectImageSession(index)}>
-                <Card 
-                  imagePhoto={item.preview_images[0]} 
-                  date={item.created_at} 
-                  taskId={session[index].task_id}
-                />
-              </TouchableOpacity>
-            )) :
+      <Header />
+      <SafeAreaView
+        style={
+          session.length > 0 ? styles.historyContainer : styles.emptyContainer
+        }
+      >
+        <ScrollView>
+          <View
+            style={[
+              styles.scrollview,
+              session.length == 0 ? styles.upload : {},
+            ]}
+          >
+            <Upload
+              setIsLoading={setIsLoading}
+              setUploadProgress={setUploadProgress}
+              getProgress={getProgress}
+            />
+            {session.length > 0 ? (
+              session.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  onPress={() => selectImageSession(index)}
+                >
+                  <Card
+                    imagePhoto={item.preview_images[0]}
+                    date={item.created_at}
+                    taskId={session[index].task_id}
+                  />
+                </TouchableOpacity>
+              ))
+            ) : (
               <></>
-          }
-        </View>        
-      </ScrollView>
-    </SafeAreaView>
-    {isLoading && (
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+      {isLoading && (
         <View style={styles.focus}>
-          <ActivityIndicator size="large" style={{zIndex: 3}}/>
+          <ActivityIndicator size="large" style={{ zIndex: 3 }} />
           {uploadProgress === 0 && (
-            <Text style={styles.uploadText}>{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
+            <Text
+              style={styles.uploadText}
+            >{`Uploading... ${uploadProgress.toFixed(2)}%`}</Text>
           )}
         </View>
-    )}
-    </>    
+      )}
+    </>
   );
 }
