@@ -3,8 +3,8 @@ import { useFonts } from "expo-font";
 import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { store, persistor } from "@/features/authentication/store";
-import { PersistGate } from 'redux-persist/integration/react'
-import { LogBox } from 'react-native';
+import { PersistGate } from "redux-persist/integration/react";
+import { LogBox } from "react-native";
 
 SplashScreen.preventAutoHideAsync();
 LogBox.ignoreAllLogs();
@@ -26,9 +26,7 @@ export default function RootLayout() {
     return error;
   }
 
-  return (
-    <RootLayoutNav />
-  );
+  return <RootLayoutNav />;
 }
 
 function RootLayoutNav() {
@@ -36,7 +34,7 @@ function RootLayoutNav() {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <App />
-      </PersistGate>      
+      </PersistGate>
     </Provider>
   );
 }
@@ -44,13 +42,14 @@ function RootLayoutNav() {
 function App() {
   return (
     <Stack
-    screenOptions={{
-      headerShown: false,
-      contentStyle: { backgroundColor: "black" },
-    }}>
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: "black" },
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(app)"  />
+      <Stack.Screen name="(app)" />
     </Stack>
   );
 }
