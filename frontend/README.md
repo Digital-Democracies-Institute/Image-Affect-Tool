@@ -19,9 +19,8 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 3. Launch the applications in several different ways
 
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Web] type w in the terminal running the expo instance ```bash w```
+- [Web] type w in the terminal running the expo instance `bash w`
 - [Mobile] Download expo on your mobile device and scan the bar code
-
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
@@ -31,4 +30,3 @@ To learn more about developing your project with Expo, look at the following res
 
 - [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
 - [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-

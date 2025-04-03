@@ -1,27 +1,26 @@
+import { View, Text } from "react-native";
+import { useEffect, useState } from "react";
+import { Link, router, useGlobalSearchParams } from "expo-router";
+import { styles } from "./styles";
+import axios from "axios";
+import { useDispatch } from "react-redux";
+import { login } from "@/features/authentication/authSlice";
+import { ValidateEmail, ValidatePassword, ValidateReason, ValidateUsername } from "@/services/Validate";
+import config from "../../../config";
 
-import { View, Text } from 'react-native';
-import { useEffect, useState } from 'react';
-import { Link, router, useGlobalSearchParams } from 'expo-router';
-import { styles } from './styles';
-import axios from 'axios';
-import { useDispatch } from 'react-redux';
-import { login } from '@/features/authentication/authSlice';
-import { ValidateEmail, ValidatePassword, ValidateReason, ValidateUsername } from '@/services/Validate';
-import config from '../../../config';
-
-import InputField from '@/components/InputField/InputField';
-import Button from '@/components/Button/Button';
+import InputField from "@/components/InputField/InputField";
+import Button from "@/components/Button/Button";
 
 export default function Signup() {
-  const [username, setUsername] = useState('');
-  const [reason, setReason] = useState('');
-  const [password, setPassword] = useState('');
-  const [email, setEmail] = useState('');
-  const [usernameError, setUsernameError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [reasonError, setReasonError] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [tokenState, setTokenState] = useState('');
+  const [username, setUsername] = useState("");
+  const [reason, setReason] = useState("");
+  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [reasonError, setReasonError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [tokenState, setTokenState] = useState("");
   const {token} = useGlobalSearchParams();
 
   useEffect(() => {
@@ -36,9 +35,10 @@ export default function Signup() {
   const info = {
     username: "150 characters or fewer.\nLetters, digits and @/./+/-/_ only.",
     reason: "Please explain why you'd like to join the beta.",
-    password: "\u2022 Can't be too similar to your personal information.\n\u2022 Must contain at least 8 characters.\n\u2022 Can't be too obvious\n\u2022 Can't be entirely numeric."
-  }
-  
+    password:
+      "\u2022 Can't be too similar to your personal information.\n\u2022 Must contain at least 8 characters.\n\u2022 Can't be too obvious\n\u2022 Can't be entirely numeric.",
+  };
+
   const handleSignUp = async () => {
     const usernameRes = ValidateUsername(username);
     const emailRes = ValidateEmail(email);
@@ -48,30 +48,36 @@ export default function Signup() {
     if (!usernameRes.res) {
       setUsernameError(usernameRes.error);
     } else {
-      setUsernameError('');
+      setUsernameError("");
     }
     if (!emailRes.res) {
       setEmailError(emailRes.error);
     } else {
-      setEmailError('');
+      setEmailError("");
     }
     if (!passwordRes.res) {
       setPasswordError(passwordRes.error);
     } else {
-      setPasswordError('');
+      setPasswordError("");
     }
     if (!reasonRes.res) {
       setReasonError(reasonRes.error);
     } else {
-      setReasonError('');
+      setReasonError("");
     }
 
-    if (!usernameRes.res || !emailRes.res || !passwordRes.res || !reasonRes.res) {
+    if (
+      !usernameRes.res ||
+      !emailRes.res ||
+      !passwordRes.res ||
+      !reasonRes.res
+    ) {
       return;
     } else {
       const data = {
         username,
         email,
+        password,
         password1: password,  // Match Django's expected field 
         password2: password,  // Duplicate password for confirmation
         "request_reason": reason,
@@ -89,7 +95,7 @@ export default function Signup() {
       const res = await axios.post(endpoint, data,
         {
           headers: {
-                    'Content-Type': 'application/json'
+                    "Content-Type": "application/json"
           }
         }
       );
@@ -101,7 +107,7 @@ export default function Signup() {
       } else {
         router.replace('/pending'); // Others go to pending page
       }
-      } catch (e) {
+          } catch (e) {
 console.error("Signup error:", e.response?.data || e.message);        return;
       }
     }
@@ -129,10 +135,13 @@ console.error("Signup error:", e.response?.data || e.message);        return;
     </View>
             <View style={styles.buttonContainer}>
         <Button buttonName='Create Account' handlePress={handleSignUp}/>
+
         <View style={styles.linkContainer}>
-          <Link style={styles.link} replace href='/signin'>Back</Link>
-        </View>        
-      </View>            
+          <Link style={styles.link} replace href="/signin">
+            Back
+          </Link>
+        </View>
+      </View>
     </View>
       </View>
   );

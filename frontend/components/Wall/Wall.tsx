@@ -9,8 +9,8 @@ export const Wall = memo(
     height: number;
     color?: string;
   }) => {
-    const { x, y, width, height} = props;
+    const { x, y, width, height } = props;
 
     return <Rect x={x} y={y} width={width} height={height} />;
-  }
+  },
 );
