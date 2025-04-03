@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     "instagram_scroll",           # new app
     "image_affect", # new app
+    "request_token", # django token request framework
 ]
 
 REST_FRAMEWORK = {
@@ -83,6 +84,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'request_token.middleware.RequestTokenMiddleware',
 ]
 
 ROOT_URLCONF = 'backend.urls'
@@ -109,42 +111,46 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+# uncomment the DATABASES dict below to use sqlite for testing
+
 #DATABASES = {
-#    "default": {
-#        "ENGINE": "django.db.backends.sqlite3",
-#        "NAME": BASE_DIR / "db.sqlite3",
-#    }
+#   "default": {
+#       "ENGINE": "django.db.backends.sqlite3",
+#       "NAME": BASE_DIR / "db.sqlite3",
+#   }
 #}
 
+# uncomment the DATABASES dict below to use psql for production
+
 DATABASES = {
-    "default": {
+   "default": {
+       "ENGINE": "django.db.backends.postgresql",
+       "NAME": os.environ.get("POSTGRES_NAME", "postgres"),
+       "USER": os.environ.get("POSTGRES_USER", "postgres"),
+       "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
+       "HOST": os.environ.get("POSTGRES_HOST", "db"),
+       "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+   }
+}
+
+DB_SQLITE = "sqlite"
+DB_POSTGRESQL = "postgresql"
+
+DATABASES_ALL = {
+    DB_SQLITE: {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    },
+    DB_POSTGRESQL: {
         "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "NAME": os.environ.get("POSTGRES_NAME", "postgres"),
         "USER": os.environ.get("POSTGRES_USER", "postgres"),
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
-        "HOST": os.environ.get("POSTGRES_HOST", "db"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-    }
+        "PORT": int(os.environ.get("POSTGRES_PORT", "5432")),
+    },
 }
-
-# DB_SQLITE = "sqlite"
-# DB_POSTGRESQL = "postgresql"
-
-# DATABASES_ALL = {
-#     DB_SQLITE: {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     },
-#     DB_POSTGRESQL: {
-#         "ENGINE": "django.db.backends.postgresql",
-#         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-#         "NAME": os.environ.get("POSTGRES_NAME", "postgres"),
-#         "USER": os.environ.get("POSTGRES_USER", "postgres"),
-#         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
-#         "PORT": int(os.environ.get("POSTGRES_PORT", "5432")),
-#     },
-# }
-# DATABASES = {"default": DATABASES_ALL[os.environ.get("DJANGO_DB", DB_SQLITE)]}
+DATABASES = {"default": DATABASES_ALL[os.environ.get("DJANGO_DB", DB_SQLITE)]}
 
 
 # Password validation

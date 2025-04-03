@@ -23,6 +23,7 @@ cycler
 django
 django-filter
 djangorestframework
+django-request-token
 filelock
 fonttools
 fsspec
@@ -89,6 +90,7 @@ pytz
 PyWavelets
 PyYAML
 psycopg2-binary
+qrcode
 requests
 rich
 setuptools>=67
