@@ -11,6 +11,13 @@ export const styles = StyleSheet.create({
       width: 331,
       flexWrap: 'wrap',
     },
+    textContainer: {
+      color: 'white',
+      marginTop: 20,
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center'
+    },
     linkContainer: {
       marginTop: 20,
       flexDirection: 'column',

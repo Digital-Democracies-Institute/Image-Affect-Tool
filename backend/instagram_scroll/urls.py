@@ -14,11 +14,12 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('register/', register, name='register'),
     path('approval-pending/', approval_pending, name='approval_pending'),
+    path('signup/', register_with_token, name="register_with_token"),
 
     path('api/register/', RegisterAPI.as_view(), name='api_register'),
     path('api/login/', LoginAPI.as_view(), name='api_login'),
     path('api/upload/', UploadVideoAPI.as_view(), name='api_upload_video'),
     path('api/history/', TaskHistoryAPI.as_view(), name='api_task_history'),
     path('api/in_progress/', TaskInProgressAPI.as_view(), name='api_task_in_progress'),
-    path('api/register_token', register_with_token, name="register_with_token"),
+    path('api/register_with_token/', register_with_token, name="register_with_token"),
 ]
