@@ -4,4 +4,6 @@ api_examples_mel.txt
 .DS_Store
 __pycache__/
 backend/static/
+backend/media/
 .python-version
+backend/db.sqlite3

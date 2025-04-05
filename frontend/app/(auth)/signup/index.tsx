@@ -10,6 +10,7 @@ import config from "../../../config";
 
 import InputField from "@/components/InputField/InputField";
 import Button from "@/components/Button/Button";
+import { getCsrfToken } from "@/utils/axios-config";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -77,31 +78,32 @@ export default function Signup() {
       const data = {
         username,
         email,
-        password,
+	      password,
         password1: password,  // Match Django's expected field 
         password2: password,  // Duplicate password for confirmation
         "request_reason": reason,
-        token
+        token,
       };
 
       const endpoint = token
-      ? `${config.apiBaseUrl}/instagram_scroll/api/register_with_token/`
+      ? `${config.apiBaseUrl}/instagram_scroll/api/register/`
       : `${config.apiBaseUrl}/instagram_scroll/api/register/`;
 
       if (token) {
         data.token = token;
       }
+
       try {
       const res = await axios.post(endpoint, data,
         {
           headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken()
           }
         }
       );
 
       dispatch(login(data));
-
       if (token) {
         router.replace('/(app)/gallery'); // Auto-approved users go straight to dashboard
       } else {

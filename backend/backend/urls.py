@@ -24,4 +24,4 @@ urlpatterns = [
     path('instagram_scroll/', include('instagram_scroll.urls')),
     path('image_affect/', include('image_affect.urls')),  
     path('', include('django.contrib.auth.urls')),
-] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -10,7 +10,7 @@ from django.http import JsonResponse
 
 from .forms import VideoUploadForm
 from .tasks import process_video
-from .models import TaskMetadata
+from .models import TaskMetadata, RegistrationToken
 import os
 
 from .serializers import UserSerializer, TaskMetadataSerializer
@@ -69,15 +69,38 @@ class RegisterAPI(generics.GenericAPIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
+        data = request.data.copy()
+        token_value = data.get("token", None)
+        user_should_be_active = False
+
+        # check for the token
+        if token_value:
+            try:
+                token = RegistrationToken.objects.get(token=token_value)
+                if not token.is_valid():
+                    return Response({"error": "Token is invalid, expired, or revoked"})
+                user_should_be_active = True
+            except RegistrationToken.DoesNotExist:
+                return Response({"error": "Token is invalid"}, status=400)
+
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        user.is_active = False  # Set user as inactive by default
+        user.is_active = user_should_be_active  # Set user as inactive by default
         user.save()
+
+        # mark token as used if it was valid
+        if token_value and user_should_be_active:
+            token.times_used += 1
+            token.save()
+            # login(request, user)
+
         return Response({
             "user": UserSerializer(user, context=self.get_serializer_context()).data,
-            "message": "User registered successfully. Please wait for account approval."
-        })
+            "message": ("User registered successfully and logged in" if user_should_be_active else "User registered successfully. Please wait for account approval.")
+        }, status = 201)
+
 
 class LoginAPI(ObtainAuthToken):
     def post(self, request, *args, **kwargs):

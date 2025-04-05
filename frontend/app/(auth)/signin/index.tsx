@@ -42,14 +42,18 @@ export default function Signin() {
 
   const dispatch = useDispatch();
 
+  const csrfToken = getCsrfToken();
+
+  // need to set axios default here to ensure that the document has already been loaded
+  axios.defaults.headers.common['X-CSRFToken'] = getCsrfToken();
+
+  // now can handle login
   const handleLogin = async () => {
     const data = {
       username: username,
       password: password,
+      "X-CSRF-TOKEN": csrfToken
     };
-
-    const csrfToken = getCsrfToken();
-
     try {
       const res = await axios.post(
         `${config.apiBaseUrl}/instagram_scroll/api/login/`,
@@ -68,8 +72,10 @@ export default function Signin() {
 
       dispatch(login(res.data));
     } catch (e) {
+      console.error("Signin error:", e.response?.data || e.message);
       setError(true);
       return;
+      // return;
     }
   };
 
