@@ -6,4 +6,5 @@ __pycache__/
 backend/static/
 backend/media/
 .python-version
+marbling-secret/node_modules
 backend/db.sqlite3

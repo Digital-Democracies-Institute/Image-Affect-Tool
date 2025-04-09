@@ -46,7 +46,7 @@ LOGOUT_REDIRECT_URL = '/login/'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['vigilant-spoon-vj749gxv5pp3754-80.app.github.dev', 'localhost:80', 'image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
+ALLOWED_HOSTS = ['localhost:80', 'image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1073741824 # 1GB
 

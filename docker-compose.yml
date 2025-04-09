@@ -6,6 +6,11 @@ networks:
 
 
 services:
+    marbling:
+        build:
+            dockerfile: ./marbling-secret/Dockerfile
+        ports:
+            - 4000:4000
     frontend: 
         build:
             dockerfile: ./frontend/Dockerfile
@@ -130,6 +135,7 @@ services:
             - 5433:5432
     
 volumes:
+    marbling: 
     frontend:
     static_volume: {}
     postgres_data: {}
