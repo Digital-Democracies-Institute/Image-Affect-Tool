@@ -65,7 +65,7 @@ export default function InfoScreen() {
               <p>
                 Thank you to the Image-Affect software development team: Matt
                 Canute, Mel Racho, Shane Eastwood, Craig Fahner, Nora Liu,
-                Chancellor Richey, Eli Zibin
+                Chancellor Richey, Anthony Burton, and Eli Zibin.
               </p>
               <p>
                 This project is part of the Data Fluencies Project (2022-2025)
