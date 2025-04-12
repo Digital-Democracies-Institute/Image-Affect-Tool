@@ -2,6 +2,7 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 import { selectAuth } from "@/features/authentication/authSlice";
+import { selectSession } from "@/features/authentication/sessionSlice";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons";
 import { styles } from "./styles";
@@ -14,7 +15,8 @@ import Header from "@/components/Header/Header";
 import Button from "@/components/Button/Button";
 
 export default function Account() {
-  const { user_id } = useSelector(selectAuth);
+  // slightly janky; using session state to draw username
+  const { session } = useSelector(selectSession);
   const dispatch = useDispatch();
 
   const handleResetPress = () => {
@@ -27,13 +29,14 @@ export default function Account() {
     router.push("/(auth)/intro");
   };
 
+  console.log(session[0]["username"]);
   return (
     <>
       <Header />
       <View style={styles.container}>
         <View style={styles.profile}>
           <FontAwesomeIcon color="white" icon={faUserCircle} size={100} />
-          <Text style={styles.header}>{user_id}</Text>
+          <Text style={styles.header}>{session[0]["username"]}</Text>
         </View>
         <View style={styles.filler} />
         <View style={styles.buttonContainer}>
