@@ -29,7 +29,6 @@ export default function Account() {
     router.push("/(auth)/intro");
   };
 
-  console.log(session[0]["username"]);
   return (
     <>
       <Header />
