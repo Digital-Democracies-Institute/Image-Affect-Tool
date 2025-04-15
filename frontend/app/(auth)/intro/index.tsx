@@ -1,5 +1,12 @@
 // dependencies
-import { SafeAreaView, View, ScrollView, Text, Image } from "react-native";
+import {
+  SafeAreaView,
+  View,
+  ScrollView,
+  Text,
+  Image,
+  Platform,
+} from "react-native";
 import { styles } from "./styles";
 import { router } from "expo-router";
 
@@ -10,6 +17,51 @@ export default function IntroScreen() {
   const navigateToSignin = () => {
     router.replace("/signin");
   };
+  if (Platform.OS == "web") {
+    return (
+      <SafeAreaView style={styles.sav}>
+        <ScrollView contentContainerStyle={styles.scrollview}>
+          <View style={[styles.container, { justifyContent: "center" }]}>
+            <Text style={styles.landing}>
+              Thank you for your interest in the Image & Affect tool.{" "}
+            </Text>
+            <Text style={styles.landing}>
+              It seems like you are accessing this from a desktop browser.
+            </Text>
+            <Text style={styles.landing}>
+              We don't want to stop you, but this is much better experienced
+              from a phone.{" "}
+            </Text>
+            <Text style={styles.landing}>
+              If you want to continue, keep scrolling.
+            </Text>
+          </View>
+
+          <View style={[styles.container, { justifyContent: "center" }]}>
+            <Text style={styles.header}>Image & Affect</Text>
+            <Text style={styles.header}>Tool</Text>
+            <Image
+              resizeMode="contain"
+              style={styles.image}
+              source={require("../../../assets/images/ChevronsDown.png")}
+              height={12}
+            />
+          </View>
+          <View style={[styles.container, { justifyContent: "space-between" }]}>
+            <Text style={styles.text}>
+              A tool for you to record and revisit your emotional reactions to
+              online content. We offer several visualization modes to explore
+              the impact of online content at the individual and collective
+              level. This is a non-commercial artistic and educational project.
+            </Text>
+            <View>
+              <Button buttonName={"Explore"} handlePress={navigateToSignin} />
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView style={styles.sav}>
       <ScrollView contentContainerStyle={styles.scrollview}>

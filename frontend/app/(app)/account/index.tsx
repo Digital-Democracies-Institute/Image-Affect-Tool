@@ -1,7 +1,6 @@
 // dependencies
 import { View, Text, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
-import { selectAuth } from "@/features/authentication/authSlice";
 import { selectSession } from "@/features/authentication/sessionSlice";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import { faUserCircle } from "@fortawesome/free-solid-svg-icons";

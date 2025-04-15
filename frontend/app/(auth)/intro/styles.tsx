@@ -19,6 +19,15 @@ export const styles = StyleSheet.create({
     fontFamily: "RobotoMono",
     fontWeight: 700,
   },
+  landing: {
+    fontSize: 24,
+    color: "white",
+    fontFamily: "Roboto",
+    fontWeight: 200,
+    justifyContent: "space-between",
+    paddingVertical: 50,
+    paddingHorizontal: 30,
+  },
   text: {
     fontSize: 24,
     fontWeight: 400,
