@@ -123,6 +123,7 @@ export default function EmotionPill({
     }
   }, [pillPosition]);
 
+  const [isDragging, setIsDragging] = useState(false);
   // Simple pan responder
   const panResponder = useMemo(() => {
     return PanResponder.create({
@@ -130,6 +131,7 @@ export default function EmotionPill({
 
       // When drag starts
       onPanResponderGrant: () => {
+        setIsDragging(true);
         // Store current position as offset
         pan.setOffset({
           x: pan.x._value,
@@ -157,6 +159,7 @@ export default function EmotionPill({
       // When drag ends
       onPanResponderRelease: (_, gestureState) => {
         // Get current position
+        setIsDragging(false);
         const currentX = x + pan.x._offset + gestureState.dx;
         const currentY = y + pan.y._offset + gestureState.dy;
 
@@ -197,13 +200,19 @@ export default function EmotionPill({
           zIndex: 3,
         },
         {
-          transform: [{ translateX: pan.x }, { translateY: pan.y }],
+          transform: [
+            { translateX: pan.x },
+            { translateY: pan.y },
+            { scale: isDragging ? 1.5 : 1 },
+          ],
         },
       ]}
       {...panResponder.panHandlers}
     >
       <View style={[styles.pillContainer, { backgroundColor: colors[index] }]}>
-        <Text style={styles.pillText}>{displayWord}</Text>
+        <Text style={[styles.pillText, isDragging && { marginBottom: 10 }]}>
+          {displayWord}
+        </Text>
       </View>
     </Animated.View>
   );
