@@ -17,7 +17,7 @@ export default function IntroScreen() {
   const navigateToSignin = () => {
     router.replace("/signin");
   };
-  if (Platform.OS == "web") {
+  if (Platform.OS != "web") {
     return (
       <SafeAreaView style={styles.sav}>
         <ScrollView contentContainerStyle={styles.scrollview}>
