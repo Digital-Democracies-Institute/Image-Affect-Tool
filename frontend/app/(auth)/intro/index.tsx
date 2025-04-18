@@ -14,10 +14,13 @@ import { router } from "expo-router";
 import Button from "@/components/Button/Button";
 
 export default function IntroScreen() {
+  // detect if the device has multitouch capabilities
+  const isTouchDevice = window.navigator.maxTouchPoints > 2;
   const navigateToSignin = () => {
     router.replace("/signin");
   };
-  if (Platform.OS != "web") {
+  // if device does not have multitouch, suggest user changes
+  if (!isTouchDevice) {
     return (
       <SafeAreaView style={styles.sav}>
         <ScrollView contentContainerStyle={styles.scrollview}>
@@ -26,14 +29,15 @@ export default function IntroScreen() {
               Thank you for your interest in the Image & Affect tool.{" "}
             </Text>
             <Text style={styles.landing}>
-              It seems like you are accessing this from a desktop browser.
+              It seems like you are accessing this from a device that doesn't
+              have touch controls.
             </Text>
             <Text style={styles.landing}>
               We don't want to stop you, but this is much better experienced
-              from a phone.{" "}
+              using touch controls.{" "}
             </Text>
             <Text style={styles.landing}>
-              If you want to continue, keep scrolling.
+              If you still want to continue, keep scrolling.
             </Text>
           </View>
 
