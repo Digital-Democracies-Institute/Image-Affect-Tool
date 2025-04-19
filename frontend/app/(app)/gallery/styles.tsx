@@ -62,4 +62,13 @@ export const styles = StyleSheet.create({
     fontFamily: "Roboto",
     zIndex: 3,
   },
+  notice: {
+    width: "100%",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 14,
+    fontFamily: "Roboto",
+    color: "#bbbbbb",
+  },
+  bold: { fontWeight: "600", color: "#ffffff" },
 });
