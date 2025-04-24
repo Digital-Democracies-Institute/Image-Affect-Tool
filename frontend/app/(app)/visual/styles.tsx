@@ -20,4 +20,20 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "column",
   },
+  notice: {
+    width: "100%",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 16,
+    fontFamily: "Roboto",
+    color: "#bbbbbb",
+    fontWeight: "900",
+  },
+  bold: { fontWeight: "600", color: "#ffffff" },
+  link: {
+    color: "white",
+    fontSize: 16,
+    fontFamily: "Roboto",
+    textDecorationLine: "underline",
+  },
 });

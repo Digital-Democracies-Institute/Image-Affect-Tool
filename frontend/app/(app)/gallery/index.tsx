@@ -94,12 +94,20 @@ export default function GalleryScreen() {
         }
       >
         <ScrollView>
-        <Text style={styles.notice}>
-            Note: Please ensure that you upload no more than <Text style={styles.bold}>10 videos</Text>.
-            For now, each upload is capped at <Text style={styles.bold}>200 MB </Text>
-             (a video length of roughly 1 min 30 s). Thank you!
-        </Text>
-          
+          <Text style={styles.notice}>
+            <Text style={styles.bold}>Note:</Text> Please ensure that you upload
+            no more than <Text style={styles.bold}>10 videos</Text>. For now,
+            each upload is capped at <Text style={styles.bold}>200 MB </Text>
+            (a video length of roughly 1 min 30 s). Thank you! For more
+            information on how to use this site, please see our{" "}
+            <a
+              href="https://docs.digitaldemocracies.org/s/f0948c4d-2dcf-438d-b994-1cc55f25d8f8"
+              title="Documentation"
+            >
+              <Text style={styles.link}>documentation</Text>
+            </a>
+            .
+          </Text>
           <View
             style={[
               styles.scrollview,

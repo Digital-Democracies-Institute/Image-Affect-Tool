@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   },
   link: {
     color: "white",
-    fontSize: 20,
+    fontSize: 16,
     fontFamily: "Roboto",
     textDecorationLine: "underline",
   },
@@ -64,9 +64,10 @@ export const styles = StyleSheet.create({
   },
   notice: {
     width: "100%",
+    paddingBottom: 20,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: 16,
     fontFamily: "Roboto",
     color: "#bbbbbb",
   },

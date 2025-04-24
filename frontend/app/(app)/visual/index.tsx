@@ -33,6 +33,10 @@ export default function VisualScreen() {
         <View style={styles.headerContainer}>
           <Text style={styles.header}>Data Visualizations</Text>
         </View>
+        <Text style={styles.notice}>
+          <Text style={styles.bold}>Note:</Text> This page is under
+          construction, please check back soon.
+        </Text>
         <View style={styles.optionContainer}>
           {visualOptions.map((item, index) => (
             <View key={index}>
