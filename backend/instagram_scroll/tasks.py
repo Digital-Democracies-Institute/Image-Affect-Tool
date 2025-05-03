@@ -168,7 +168,7 @@ def process_video(self, file_path, username):
             continue
         height, width = img_cv.shape[:2]
         area = width * height
-        if area <= 800000:
+        if area <= 500000:
             os.remove(img_path)
 
     print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} - Calculating similarity between images")
