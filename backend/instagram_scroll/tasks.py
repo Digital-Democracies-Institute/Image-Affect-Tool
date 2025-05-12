@@ -61,12 +61,17 @@ def process_video(self, file_path, username):
     print("processing for", username)
     start_time = time.time()
 
-    task_metadata = TaskMetadata.objects.create(
-        task_id=task_id,
-        username=username,
-        video_filename=file_path,
-        status='IN_PROGRESS'
-    )
+    # switched from creating task id here to back at the upload AI
+    # now we're just looking to update it as celery processes
+    task_metadata = TaskMetadata.objects.filter(id=task_id)
+    task_metadata.update(status='IN_PROGRESS')
+
+    # task_metadata = TaskMetadata.objects.create(
+    #     task_id=task_id,
+    #     username=username,
+    #     video_filename=file_path,
+    #     status='IN_PROGRESS'
+    # )
 
     s3_client = boto3.client(
         's3',
@@ -224,6 +229,7 @@ def process_video(self, file_path, username):
     task_metadata.duration = time.time() - start_time
     task_metadata.number_of_images = len(final_image_list)
     task_metadata.video_length = get_video_length(file_path)
+    task_metadata.file_size = os.path.getsize(file_path)
     task_metadata.save()
 
     # Cleanup

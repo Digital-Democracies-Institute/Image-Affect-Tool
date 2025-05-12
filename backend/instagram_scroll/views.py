@@ -143,6 +143,13 @@ class UploadVideoAPI(APIView):
     parser_classes = (MultiPartParser, FormParser)
 
     def post(self, request, *args, **kwargs):
+        user = request.user
+        # check the user's upload count for limit
+        upload_count = TaskMetadata.objects.filter(user=user).count()
+        if upload_count >= 10:
+            return Response({"error": "You've reached our upload limit of 10 videos. Sorry! We lack the resources to allow for unlimited video uploads. The little gnomes inside our server are unionized and there's no way to sneak around this limitation."}, status=403)
+
+
         print("request.FILES:", request.FILES)
         print("request.data:", request.data)
         video_file = request.data.get('video')
@@ -170,7 +177,14 @@ class UploadVideoAPI(APIView):
         saved_filename = fs.save(filename, video_file)
         full_file_path = os.path.join(settings.MEDIA_ROOT, saved_filename)
 
-        process_video.delay(full_file_path, request.user.username)
+        task = TaskMetadata.objects.create(
+            user=request.user,
+            video=saved_filename,
+            file_size=video_file.size,
+            status="uploaded"
+        )
+
+        process_video.delay(full_file_path, request.user.username, task.id)
 
         return Response({'message': 'Video uploaded and processing started'}, status=status.HTTP_202_ACCEPTED)
 

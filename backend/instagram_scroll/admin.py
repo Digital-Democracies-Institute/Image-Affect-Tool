@@ -5,18 +5,31 @@ from .models import RegistrationToken
 from django.core.files.base import ContentFile
 from django.utils.html import format_html
 from django.conf import settings
+from django.db.models import Sum
+from .models import TaskMetadata
 import qrcode
 import qrcode.image.svg
 from io import BytesIO
 
+class TaskMetadataInline(admin.TabularInline):
+    model = TaskMetadata
+    extra = 0
+    fields = ('task_id', 'status', 'file_size', 'created_at')
+    readonly_fields = ('task_id', 'status', 'file_size', 'created_at')
+
 class CustomUserAdmin(UserAdmin):
-    list_display = ('username', 'email', 'is_active', 'date_joined', 'last_login')
+    list_display = ('username', 'email', 'is_active', 'date_joined', 'last_login', 'get_task_count')
     list_filter = ('is_active', 'is_staff', 'date_joined')
     actions = ['activate_users']
+    inlines = [TaskMetadataInline]
 
     def activate_users(self, request, queryset):
         queryset.update(is_active=True)
     activate_users.short_description = "Activate selected users"
+
+    def get_task_count(self, obj):
+        return TaskMetadata.objects.filter(user=obj).count()
+    get_task_count.short_description = "How many uploads?"
 
 class RegistrationTokenAdmin(admin.ModelAdmin):
     list_display = ('token', 'usage_limit', 'times_used', 'revoked', 'expires_at', 'is_valid_display', 'qr_code_preview')
@@ -48,6 +61,12 @@ class RegistrationTokenAdmin(admin.ModelAdmin):
 
     generate_tokens.short_description = "Generate new tokens"
 
+class TaskMetadataAdmin(admin.ModelAdmin):
+    list_display = ("task_id", "status", "created_at", "file_size", "user")
+    search_fields = ("task_id", "user__username")
+    list_filter = ("status",)
+
 admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
+admin.site.register(TaskMetadata, TaskMetadataAdmin)
 admin.site.register(RegistrationToken, RegistrationTokenAdmin)
