@@ -43,7 +43,7 @@ aws_region_name = os.getenv('aws_region_name')
 
 
 @shared_task(bind=True)
-def process_video(self, file_path, username):
+def process_video(self, file_path, username, metadata_pk):
     """
     Processes a video by:
     1. Extracting frames
@@ -63,9 +63,14 @@ def process_video(self, file_path, username):
 
     # switched from creating task id here to back at the upload AI
     # now we're just looking to update it as celery processes
-    task_metadata = TaskMetadata.objects.filter(id=task_id)
-    task_metadata.update(status='IN_PROGRESS')
+    #task_metadata = TaskMetadata.objects.filter(pk=metadata_pk)
+    #task_metadata.update(status='IN_PROGRESS')
 
+    task_metadata = TaskMetadata.objects.get(pk=metadata_pk)
+    task_metadata.status = "IN_PROGRESS"
+    task_metadata.task_id = task_id
+    task_metadata.save()
+    
     # task_metadata = TaskMetadata.objects.create(
     #     task_id=task_id,
     #     username=username,

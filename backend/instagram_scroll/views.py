@@ -1,4 +1,4 @@
-
+import uuid
 from django.core.files.storage import FileSystemStorage
 from django.core.files.storage import default_storage
 from django.conf import settings
@@ -179,9 +179,11 @@ class UploadVideoAPI(APIView):
 
         task = TaskMetadata.objects.create(
             user=request.user,
-            video=saved_filename,
+            username=request.user.username,
+            video_filename=saved_filename,
             file_size=video_file.size,
-            status="uploaded"
+            status="uploaded",
+            task_id=str(uuid.uuid4())
         )
 
         process_video.delay(full_file_path, request.user.username, task.id)
