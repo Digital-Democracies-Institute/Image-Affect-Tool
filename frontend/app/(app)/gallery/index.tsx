@@ -11,7 +11,7 @@ import { selectSession } from "@/features/authentication/sessionSlice";
 import { setSession } from "@/features/authentication/sessionSlice";
 import { selectAuth } from "@/features/authentication/authSlice";
 import { useSelector, useDispatch } from "react-redux";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { styles } from "./styles";
 import axios from "axios";
@@ -53,35 +53,35 @@ export default function GalleryScreen() {
           },
         },
       );
-      if (res.data.length !== 2) {
-        setTimeout(getProgress, 30000);
-      } else {
-        setIsLoading(false);
-        setUploadProgress(0);
-      }
+
+      setIsLoading(false);
+      setUploadProgress(0);
+      // refetch sessions after progress is done
+      getSessions();
     } catch (e) {
       console.error(e);
     }
   };
 
-  useEffect(() => {
-    const getSessions = async () => {
-      try {
-        const res = await axios.get(
-          `${config.apiBaseUrl}/image_affect/api/scroll-sessions/`,
-          {
-            ...axiosConfig,
-            headers: {
-              ...axiosConfig.headers,
-              Authorization: `Token ${token}`,
-            },
+  const getSessions = useCallback(async () => {
+    try {
+      const res = await axios.get(
+        `${config.apiBaseUrl}/image_affect/api/scroll-sessions/`,
+        {
+          ...axiosConfig,
+          headers: {
+            ...axiosConfig.headers,
+            Authorization: `Token ${token}`,
           },
-        );
-        dispatch(setSession({ session: res.data }));
-      } catch (e) {
-        console.error(e);
-      }
-    };
+        },
+      );
+      dispatch(setSession({ session: res.data }));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [dispatch, token]);
+
+  useEffect(() => {
     getSessions();
   }, []);
 
@@ -126,6 +126,8 @@ export default function GalleryScreen() {
                   onPress={() => selectImageSession(index)}
                 >
                   <Card
+                    getSessions={getSessions}
+                    status={item.status}
                     imagePhoto={item.preview_images[0]}
                     date={item.created_at}
                     taskId={session[index].task_id}

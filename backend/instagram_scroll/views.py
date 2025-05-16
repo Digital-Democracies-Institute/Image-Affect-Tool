@@ -3,6 +3,8 @@ from django.core.files.storage import FileSystemStorage
 from django.core.files.storage import default_storage
 from django.conf import settings
 from django.shortcuts import render, redirect
+from rest_framework.decorators import api_view, permission_classes
+from math import floor
 
 from django.contrib.auth.decorators import login_required
 
@@ -24,6 +26,10 @@ from rest_framework.authtoken.views import ObtainAuthToken
 
 from rest_framework.permissions import IsAuthenticated
 from .serializers import ChangePasswordSerializer
+
+from celery.result import AsyncResult
+from django.utils import timezone
+from django.http import JsonResponse
 
 @login_required
 def upload_video(request):
@@ -63,6 +69,41 @@ def task_in_progress(request):
     tasks = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')
     return render(request, 'instagram_scroll/task_in_progress.html', {'tasks': tasks})
 
+
+class ProgressAPI(APIView):
+    """
+    GET /instagram_scroll/api/progress/<uuid:task_id>/
+    ⇢ {"progress":   0-99 = estimating, 100 = done, -1 = failed
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id, *args, **kwargs):
+        tid = str(task_id)
+        try:
+            meta = TaskMetadata.objects.get(task_id=tid, user=request.user)
+        except TaskMetadata.DoesNotExist:
+            return JsonResponse({"progress": -1}, status=404)
+
+        # 1. finished?
+        if meta.status == "COMPLETED":
+            return JsonResponse({"progress": 100})
+
+        # 2. celery says it crashed?
+        if AsyncResult(tid).failed():
+            return JsonResponse({"progress": -1})
+
+        # 3. soft estimate (time based)
+        elapsed = (timezone.now() - meta.created_at).total_seconds()
+        est     = meta.expected_total_seconds()
+        pct     = max(1, min(99, int(elapsed / est * 100)))
+
+        # admin view of tasks is a lower priority for now. seperate branch
+        # persist for admin view
+        #if pct != meta.progress:
+        #    meta.progress = pct
+        #    meta.save(update_fields=["progress"])
+
+        return JsonResponse({"progress": pct})
 
 class RegisterAPI(generics.GenericAPIView):
     serializer_class = UserSerializer
@@ -186,9 +227,13 @@ class UploadVideoAPI(APIView):
             task_id=str(uuid.uuid4())
         )
 
-        process_video.delay(full_file_path, request.user.username, task.id)
+        async_res = process_video.delay(full_file_path, request.user.username, task.id)
+        
+        # grabbing real uuid
+        task.task_id = async_res.id
+        task.save(update_fields=["task_id"])
 
-        return Response({'message': 'Video uploaded and processing started'}, status=status.HTTP_202_ACCEPTED)
+        return Response({'message': 'Video uploaded and processing started','task_id': async_res.id, }, status=status.HTTP_202_ACCEPTED) # task_id for the app
 
 class TaskHistoryAPI(generics.ListAPIView):
     serializer_class = TaskMetadataSerializer

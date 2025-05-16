@@ -23,6 +23,7 @@ cycler
 django
 django-filter
 djangorestframework
+django-celery-results 
 django-request-token
 filelock
 fonttools

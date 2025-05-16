@@ -24,6 +24,13 @@ class TaskMetadata(models.Model):
     video_length = models.FloatField(null=True, blank=True)
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     file_size=models.BigIntegerField(null=True, blank=True)
+    def expected_total_seconds(self) -> int:
+        """
+        *Cheap heuristic* – tune at will.
+        3 * video_length     if we already know the duration
+        30                   fallback for very short clips
+        """
+        return max(30, int((self.video_length or 30) * 3))
 
 class RegistrationToken(models.Model):
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

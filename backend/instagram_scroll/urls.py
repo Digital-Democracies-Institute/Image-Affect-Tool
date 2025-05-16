@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import load_home, upload_video, upload_success, task_history, task_in_progress, RegisterAPI, LoginAPI, UploadVideoAPI, TaskHistoryAPI, TaskInProgressAPI
+from .views import load_home, upload_video, upload_success, task_history, task_in_progress, RegisterAPI, LoginAPI, UploadVideoAPI, TaskHistoryAPI, ProgressAPI, TaskInProgressAPI
 
 from django.contrib.auth import views as auth_views
 from .auth_views import register, approval_pending, register_with_token
@@ -22,4 +22,5 @@ urlpatterns = [
     path('api/history/', TaskHistoryAPI.as_view(), name='api_task_history'),
     path('api/in_progress/', TaskInProgressAPI.as_view(), name='api_task_in_progress'),
     path('api/register_with_token/', register_with_token, name="register_with_token"),
+    path('api/progress/<uuid:task_id>/', ProgressAPI.as_view(),name='task-progress'),
 ]

@@ -69,7 +69,7 @@ def process_video(self, file_path, username, metadata_pk):
     task_metadata = TaskMetadata.objects.get(pk=metadata_pk)
     task_metadata.status = "IN_PROGRESS"
     task_metadata.task_id = task_id
-    task_metadata.save()
+    task_metadata.save(update_fields=["status", "task_id"])
     
     # task_metadata = TaskMetadata.objects.create(
     #     task_id=task_id,
