@@ -126,6 +126,10 @@ def process_video(self, file_path, username, metadata_pk):
             img_color = cv2.imread(os.path.join(frames_folder, file))
             images.append(img_color)
 
+    
+    mode = detect_background_mode(file_list[0])
+    light_bg = True if mode == "light" else False
+
     # 2. Additional binary thresholds (not strictly necessary if you only rely on find_image_boundaries)
     img_bin = []
     for image in gray_images:
@@ -148,7 +152,7 @@ def process_video(self, file_path, username, metadata_pk):
         img = cv2.imread(img_path)
         if img is None:
             continue
-        top_edge, bottom_edge = find_image_boundaries(img, light_background=False)
+        top_edge, bottom_edge = find_image_boundaries(img, light_background=light_bg)
         cropped_img = img[top_edge:bottom_edge + 1, :]
         out_path = os.path.join(cropped_folder, f"cropped_image_{i+1}.png")
         cv2.imwrite(out_path, cropped_img)
@@ -242,6 +246,28 @@ def process_video(self, file_path, username, metadata_pk):
     shutil.rmtree(frames_folder)
     shutil.rmtree(images_folder)
 
+def detect_background_mode(frame_path, white_thresh=240, black_thresh=15, sample_rows=10):
+    """
+    Takes a single frame and returns 'light' if its top/bottom strips are mostly white,
+    'dark'  if they are mostly black, otherwise 'unknown'.
+    """
+    img = cv2.imread(frame_path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        return "unknown"
+
+    h, w = img.shape
+    # Sample a few pixel rows from very top and very bottom
+    rows_to_sample = list(range(sample_rows)) + list(range(h - sample_rows, h))
+    strip = img[rows_to_sample, :]          # shape: (2*sample_rows, w)
+
+    mean_pix = strip.mean()
+
+    if mean_pix >= white_thresh:
+        return "light"
+    elif mean_pix <= black_thresh:
+        return "dark"
+    else:
+        return "unknown"
 
 def extract_frames(video_path, output_folder, frame_rate=2):
     """
