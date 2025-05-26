@@ -1,5 +1,9 @@
 // dependencies
-import { SafeAreaView, View, Text } from "react-native";
+//import { SafeAreaView, View, Text } from "react-native";
+import { SafeAreaView, View, Text, Platform } from "react-native";
+//import MarblingSketch from "@/components/marbling/MarblingSketch";
+import MarblingCanvas from "@/components/MarblingCanvas";
+
 import { styles } from "./styles";
 
 // components
@@ -9,21 +13,21 @@ import VisualOptions from "@/components/VisualOption/VisualOption";
 export default function VisualScreen() {
   const visualOptions = [
     {
-      title: "Affective Landscape",
+      title: "Marbling Visualization per Session",
       description:
-        "Animated landscape that retraces the trials of your fingers",
+        "The aggregation of affects you tagged for each session visualized as paper marbling.",
       route: "/(app)/marbling",
     },
-    {
-      title: "Gumball",
-      description: "A vivid collection of your affects",
-      route: "/(app)/gumballSession",
-    },
-    {
-      title: "Image Wall",
-      description: "Images categorized by affects",
-      route: "/(app)/imageWalls",
-    },
+    //{
+    //  title: "Gumball",
+    //  description: "A vivid collection of your affects",
+    //  route: "/(app)/gumballSession",
+    //},
+    // {
+    //   title: "Image Wall",
+    //   description: "Images categorized by affects",
+    //   route: "/(app)/imageWalls",
+    // },
   ];
 
   return (
@@ -48,6 +52,7 @@ export default function VisualScreen() {
             </View>
           ))}
         </View>
+        <MarblingCanvas />
       </SafeAreaView>
     </>
   );
