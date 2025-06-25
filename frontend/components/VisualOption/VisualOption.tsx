@@ -5,17 +5,17 @@ import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import { router } from "expo-router";
 
-interface VisualOptions {
+interface VisualOptionsProps {
   title: string;
   description: string;
-  route: string;
+  onPress: () => void;
 }
 
 export default function VisualOptions({
   title,
   description,
-  route,
-}: VisualOptions) {
+  onPress,
+}: VisualOptionsProps) {
   const [pressed, setPressed] = useState(false);
 
   const handlePress = () => {
@@ -26,7 +26,7 @@ export default function VisualOptions({
     <TouchableHighlight
       onPressIn={handlePress}
       onPressOut={handlePress}
-      onPress={() => router.push(route)}
+      onPress={onPress}
       underlayColor="#2c2c2c"
       style={{ borderRadius: 20 }}
     >

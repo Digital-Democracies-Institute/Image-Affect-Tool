@@ -1,0 +1,11 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+Please review [CLAUDE.md](mdc:CLAUDE.md) for an overview of the project.
+
+This is an Expo, React Native Web project. It is very important to understand that it is for the WEB. We must ensure WEB compatibility via Expo: https://docs.expo.dev/workflow/web/
+
+We are using Expo Router for file-based routing: https://docs.expo.dev/router/introduction/
+

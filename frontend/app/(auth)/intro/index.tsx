@@ -12,6 +12,7 @@ import { router } from "expo-router";
 
 // components
 import Button from "@/components/Button/Button";
+import { Spacer } from "@/components/Spacer/Spacer";
 
 export default function IntroScreen() {
   // detect if the device has multitouch capabilities
@@ -40,6 +41,7 @@ export default function IntroScreen() {
               If you still want to continue, keep scrolling.
             </Text>
           </View>
+          <Spacer height="xxxl" />
 
           <View style={[styles.container, { justifyContent: "center" }]}>
             <Text style={styles.header}>Image & Affect</Text>
@@ -50,6 +52,7 @@ export default function IntroScreen() {
               source={require("../../../assets/images/ChevronsDown.png")}
               height={12}
             />
+            <Spacer height="xxxl" />
           </View>
           <View style={[styles.container, { justifyContent: "space-between" }]}>
             <Text style={styles.text}>
@@ -58,9 +61,11 @@ export default function IntroScreen() {
               the impact of online content at the individual and collective
               level. This is a non-commercial artistic and educational project.
             </Text>
+            <Spacer height="xxxl" />
             <View>
               <Button buttonName={"Explore"} handlePress={navigateToSignin} />
             </View>
+            <Spacer height="xxxl" />
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -78,6 +83,7 @@ export default function IntroScreen() {
             source={require("../../../assets/images/ChevronsDown.png")}
             height={12}
           />
+          <Spacer height="xxxl" />
         </View>
         <View style={[styles.container, { justifyContent: "space-between" }]}>
           <Text style={styles.text}>
@@ -86,9 +92,11 @@ export default function IntroScreen() {
             impact of online content at the individual and collective level.
             This is a non-commercial artistic and educational project.
           </Text>
+          <Spacer height="xxxl" />
           <View>
             <Button buttonName={"Explore"} handlePress={navigateToSignin} />
           </View>
+          <Spacer height="xxxl" />
         </View>
       </ScrollView>
     </SafeAreaView>

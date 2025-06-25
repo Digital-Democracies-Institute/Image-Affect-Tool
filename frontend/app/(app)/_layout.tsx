@@ -16,8 +16,13 @@ export default function AppLayout() {
         contentStyle: { backgroundColor: "black" },
       }}
     >
+      <Stack.Screen
+        name="(tabs)"
+        options={{
+          contentStyle: { backgroundColor: "black" },
+        }}
+      />
       <Stack.Screen name="evaluate/[index]" />
-      <Stack.Screen name="gallery/index" />
       <Stack.Screen name="account/index" />
       <Stack.Screen name="info/index" />
       <Stack.Screen name="visual/index" />

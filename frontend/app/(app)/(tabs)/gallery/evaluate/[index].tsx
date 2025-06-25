@@ -9,19 +9,24 @@ import {
   faChevronRight,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { View, Image, Dimensions, TouchableOpacity } from "react-native";
+import {
+  View,
+  Image,
+  Dimensions,
+  TouchableOpacity,
+  LayoutRectangle,
+} from "react-native";
 import { selectAuth } from "@/features/authentication/authSlice";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
 import { useState, useEffect } from "react";
 import { styles } from "./styles";
 import axios from "axios";
-import config from "../../../config";
+import config from "../../../../../config";
 
 // components
 import EmotionPill from "@/components/EmotionPill/EmotionPill";
 import Circle from "@/components/Circle/Circle";
-import Header from "@/components/Header/Header";
 import { ScrollView } from "react-native";
 
 const affectList = [
@@ -145,46 +150,54 @@ const granularAffects = [
 
 export default function EvaluateScreen() {
   const dispatch = useDispatch();
-  const { index } = useLocalSearchParams();
+  const { index, task_id } = useLocalSearchParams();
   const { token } = useSelector(selectAuth);
   const { sessionImages } = useSelector(selectSession);
   const indexOfEvaluation = index as string;
   const currImage = sessionImages[parseInt(indexOfEvaluation)];
   const affects = currImage.affects;
+  const [wheelLayout, setWheelLayout] = useState<LayoutRectangle | null>(null);
 
   // Constants for positioning
-  const x0 = Dimensions.get("window").width / 2;
-  const y0 = Dimensions.get("window").height * 0.269;
   const r = 150;
+  const x0 = wheelLayout ? wheelLayout.width / 2 : 0;
+  const y0 = wheelLayout ? wheelLayout.height / 2 : 0;
 
   // Only store data in state, not components
-  const [currAffects, setcurrAffects] = useState(() => {
-    // Create a properly initialized array of 8 affects
-    const initialAffects = [];
+  const [currAffects, setcurrAffects] = useState<Affect[]>([]);
 
-    for (let i = 0; i < 8; i++) {
-      // Calculate position for each pill around the circle
-      const x = x0 + (r + 10) * Math.cos(2 * Math.PI * ((i + 1) / 8));
-      const y = y0 + (r + 10) * Math.sin(2 * Math.PI * ((i + 1) / 8));
+  useEffect(() => {
+    if (wheelLayout) {
+      const initialAffects: Affect[] = [];
+      const x0 = wheelLayout.width / 2;
+      const y0 = wheelLayout.height / 2;
+      for (let i = 0; i < 8; i++) {
+        // Calculate position for each pill around the circle
+        const x = x0 + (r + 10) * Math.cos(2 * Math.PI * ((i + 1) / 8));
+        const y = y0 + (r + 10) * Math.sin(2 * Math.PI * ((i + 1) / 8));
 
-      // Get existing data or create default
-      const existingAffect = affects?.length > i ? affects[i] : null;
+        // Get existing data or create default
+        const existingAffect = affects?.length > i ? affects[i] : null;
 
-      initialAffects.push({
-        emotion: affectList[i],
-        percentage: existingAffect?.percentage || 0,
-        x: existingAffect?.x || x,
-        y: existingAffect?.y || y,
-      });
+        initialAffects.push({
+          id: existingAffect?.id ?? -(i + 1),
+          emotion: affectList[i],
+          percentage: existingAffect?.percentage || 0,
+          x,
+          y,
+          path_data: existingAffect?.path_data ?? null,
+        });
+      }
+      setcurrAffects(initialAffects);
     }
-
-    return initialAffects;
-  });
+  }, [wheelLayout, affects]);
 
   // Render emotion pills as a pure function
   const renderEmotionPills = () => {
+    if (!wheelLayout) return null;
     const pills = [];
-
+    const x0 = wheelLayout.width / 2;
+    const y0 = wheelLayout.height / 2;
     for (let i = 0; i < 8; i++) {
       // Calculate position for each pill
       const x = x0 + (r + 10) * Math.cos(2 * Math.PI * ((i + 1) / 8));
@@ -230,7 +243,9 @@ export default function EvaluateScreen() {
       if (parseInt(indexOfEvaluation) - 1 < 0) {
         return;
       } else {
-        router.replace(`/evaluate/${parseInt(indexOfEvaluation) - 1}`);
+        router.replace(
+          `/(app)/(tabs)/gallery/evaluate/${parseInt(indexOfEvaluation) - 1}`,
+        );
       }
     } catch (e) {}
   };
@@ -254,7 +269,9 @@ export default function EvaluateScreen() {
       if (parseInt(indexOfEvaluation) + 1 >= sessionImages.length) {
         return;
       } else {
-        router.replace(`/evaluate/${parseInt(indexOfEvaluation) + 1}`);
+        router.replace(
+          `/(app)/(tabs)/gallery/evaluate/${parseInt(indexOfEvaluation) + 1}`,
+        );
       }
     } catch (e) {}
   };
@@ -266,13 +283,6 @@ export default function EvaluateScreen() {
       bounces={false}
       scrollEnabled={false}
     >
-      <Header
-        date={
-          sessionImages.length > 0
-            ? sessionImages[parseInt(indexOfEvaluation)].created_at
-            : ""
-        }
-      />
       <View style={styles.container}>
         <TouchableOpacity onPress={goBackward}>
           <FontAwesomeIcon
@@ -297,9 +307,14 @@ export default function EvaluateScreen() {
           />
         </TouchableOpacity>
       </View>
-      <View style={styles.wheelContainer}>
-        {renderEmotionPills()}
-        <Circle />
+      <View
+        style={styles.wheelContainer}
+        onLayout={(event) => {
+          setWheelLayout(event.nativeEvent.layout);
+        }}
+      >
+        {wheelLayout && renderEmotionPills()}
+        {wheelLayout && <Circle />}
       </View>
     </ScrollView>
   );

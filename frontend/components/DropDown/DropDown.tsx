@@ -7,7 +7,7 @@ export default function DropDown() {
     {
       title: "Upload Video / Gallery",
       subtitle: "Upload to Extract Photos",
-      link: "/(app)/gallery",
+      link: "/(app)/(tabs)/gallery",
     },
     // {
     //     title: "Evaluate",

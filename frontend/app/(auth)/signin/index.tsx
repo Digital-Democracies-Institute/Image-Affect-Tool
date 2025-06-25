@@ -45,14 +45,14 @@ export default function Signin() {
   const csrfToken = getCsrfToken();
 
   // need to set axios default here to ensure that the document has already been loaded
-  axios.defaults.headers.common['X-CSRFToken'] = getCsrfToken();
+  axios.defaults.headers.common["X-CSRFToken"] = getCsrfToken();
 
   // now can handle login
   const handleLogin = async () => {
     const data = {
       username: username,
       password: password,
-      "X-CSRF-TOKEN": csrfToken
+      "X-CSRF-TOKEN": csrfToken,
     };
     try {
       const res = await axios.post(
@@ -65,17 +65,16 @@ export default function Signin() {
 
       if (router.canDismiss()) {
         router.dismissAll();
-        router.replace("/(app)/gallery");
+        router.replace("/(app)/(tabs)/gallery");
       } else {
-        router.replace("/(app)/gallery");
+        router.replace("/(app)/(tabs)/gallery");
       }
 
       dispatch(login(res.data));
-    } catch (e) {
+    } catch (e: any) {
       console.error("Signin error:", e.response?.data || e.message);
       setError(true);
       return;
-      // return;
     }
   };
 

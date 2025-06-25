@@ -16,13 +16,12 @@ import { router } from "expo-router";
 import { styles } from "./styles";
 import axios from "axios";
 
-import config from "../../../config";
-import { axiosConfig } from "../../../utils/axios-config";
+import config from "../../../../config";
+import { axiosConfig } from "../../../../utils/axios-config";
 
 // components
 import Upload from "@/components/Upload/Upload";
 import Card from "@/components/Card/Card";
-import Header from "@/components/Header/Header";
 
 export default function GalleryScreen() {
   const dispatch = useDispatch();
@@ -38,7 +37,7 @@ export default function GalleryScreen() {
   const selectImageSession = (index: number) => {
     const task_id = session[index].task_id;
 
-    router.push(`/album/${task_id}`);
+    router.push(`/(app)/(tabs)/gallery/album/${task_id}`);
   };
 
   const getProgress = async () => {
@@ -87,7 +86,6 @@ export default function GalleryScreen() {
 
   return (
     <>
-      <Header />
       <SafeAreaView
         style={
           session.length > 0 ? styles.historyContainer : styles.emptyContainer

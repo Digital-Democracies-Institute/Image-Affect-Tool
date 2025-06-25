@@ -10,6 +10,7 @@ export const styles = StyleSheet.create({
       { translateX: -Dimensions.get("window").width * 0.095 }, // Offset by half the width
       { translateY: -Dimensions.get("window").width * 0.02 }, // Offset by half the height
     ],
+    userSelect: "none",
   },
   pillText: {
     color: "black",

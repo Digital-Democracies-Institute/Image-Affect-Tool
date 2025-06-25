@@ -5,12 +5,10 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   scrollview: {
-    height: Dimensions.get("screen").height * 1.73,
     justifyContent: "space-between",
     alignItems: "center",
   },
   container: {
-    flex: 1,
     alignItems: "center",
   },
   header: {

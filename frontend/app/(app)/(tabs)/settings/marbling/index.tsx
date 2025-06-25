@@ -3,23 +3,15 @@ import {
   View,
   SafeAreaView,
   TouchableOpacity,
-  Text,
   ScrollView,
   Image,
-  Dimensions,
   ImageSourcePropType,
 } from "react-native";
 import React from "react";
-import { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { selectAuth } from "@/features/authentication/authSlice";
-import { router } from "expo-router";
-import axios from "axios";
+import { useState } from "react";
 import { styles } from "./styles";
 
 // components
-import SubHeader from "@/components/SubHeader/SubHeader";
-import Header from "@/components/Header/Header";
 import Marble from "@/components/Marble/Marble";
 
 export default function MarblingScreen() {
@@ -69,17 +61,9 @@ export default function MarblingScreen() {
     setImageModal(!imageModal);
   };
 
-  const navigateToVisual = () => {
-    router.back();
-  };
-
   return (
     <View>
-      <Header />
       <SafeAreaView>
-        <View style={styles.subHeaderContainer}>
-          <SubHeader title={"Affective Landscape"} onPress={navigateToVisual} />
-        </View>
         <ScrollView>
           <View style={styles.scrollview}>
             {history.length > 0 ? (

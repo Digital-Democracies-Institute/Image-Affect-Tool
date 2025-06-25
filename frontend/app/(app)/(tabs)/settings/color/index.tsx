@@ -19,7 +19,6 @@ export default function ColorScreen() {
   ];
   return (
     <>
-      <Header />
       <View style={styles.container}>
         <Text style={styles.header}>Affect Colors</Text>
         <View style={styles.colorList}>

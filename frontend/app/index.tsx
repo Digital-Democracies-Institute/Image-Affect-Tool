@@ -8,9 +8,9 @@ export default function Default() {
   return (
     <>
       {user_id ? (
-        <Redirect href="/(app)/gallery" />
+        <Redirect href="/(app)/(tabs)/gallery" />
       ) : (
-        <Redirect href="/intro" />
+        <Redirect href="/(auth)/intro" />
       )}
     </>
   );

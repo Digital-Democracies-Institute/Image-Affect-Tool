@@ -7,8 +7,8 @@ import MarblingCanvas from "@/components/MarblingCanvas";
 import { styles } from "./styles";
 
 // components
-import Header from "@/components/Header/Header";
 import VisualOptions from "@/components/VisualOption/VisualOption";
+import { router } from "expo-router";
 
 export default function VisualScreen() {
   const visualOptions = [
@@ -16,7 +16,7 @@ export default function VisualScreen() {
       title: "Marbling Visualization per Session",
       description:
         "The aggregation of affects you tagged for each session visualized as paper marbling.",
-      route: "/(app)/marbling",
+      onPress: () => router.push("/(app)/(tabs)/settings/marbling"),
     },
     //{
     //  title: "Gumball",
@@ -32,7 +32,6 @@ export default function VisualScreen() {
 
   return (
     <>
-      <Header />
       <SafeAreaView style={styles.container}>
         <View style={styles.headerContainer}>
           <Text style={styles.header}>Data Visualizations</Text>
@@ -47,7 +46,7 @@ export default function VisualScreen() {
               <VisualOptions
                 title={item.title}
                 description={item.description}
-                route={item.route}
+                onPress={item.onPress}
               />
             </View>
           ))}

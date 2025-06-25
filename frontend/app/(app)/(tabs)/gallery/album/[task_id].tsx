@@ -9,12 +9,11 @@ import { useState, useEffect } from "react";
 import { styles } from "./styles";
 import axios from "axios";
 
-import config from "../../../config";
-import { axiosConfig } from "../../../utils/axios-config";
+import config from "../../../../../config";
+import { axiosConfig } from "../../../../../utils/axios-config";
 
 // components
 import ImageCard from "@/components/ImageCard/ImageCard";
-import Header from "@/components/Header/Header";
 
 export default function AlbumScreen() {
   const router = useRouter();
@@ -72,9 +71,6 @@ export default function AlbumScreen() {
 
   return (
     <>
-      <Header
-        date={sessionImages.length > 0 ? sessionImages[0].created_at : ""}
-      />
       <SafeAreaView style={styles.ImagesContainer}>
         <ScrollView>
           <View style={styles.scrollview}>
@@ -85,6 +81,7 @@ export default function AlbumScreen() {
                     imagePhoto={item.image_url}
                     index={index}
                     select={selected}
+                    task_id={task_id as string}
                   />
                 </View>
               ))

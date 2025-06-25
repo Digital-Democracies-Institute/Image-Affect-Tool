@@ -1,0 +1,8 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+Below is a list of codebase tips and tricks:
+
+- Do not worry about paths/lint errors regarding router paths/pushing paths immediately. These take a second for the compiler to recognize them. You can let me know they exist but keep working otherwise.

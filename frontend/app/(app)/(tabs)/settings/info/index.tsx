@@ -3,14 +3,12 @@ import { SafeAreaView, ScrollView, Text } from "react-native";
 import { styles } from "./styles";
 
 // components
-import Header from "@/components/Header/Header";
 import ReadMore from "react-native-read-more-text";
 
 // TODO: split the ReadMore off into a DescriptionCard component that allows for prettier text input
 export default function InfoScreen() {
   return (
     <>
-      <Header />
       <SafeAreaView style={styles.container}>
         <Text style={styles.header}>Image and Affect Tool</Text>
         <ScrollView style={styles.headerContainer}>

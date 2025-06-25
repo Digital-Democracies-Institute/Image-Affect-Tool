@@ -30,7 +30,6 @@ export default function Account() {
 
   return (
     <>
-      <Header />
       <View style={styles.container}>
         <View style={styles.profile}>
           <FontAwesomeIcon color="white" icon={faUserCircle} size={100} />

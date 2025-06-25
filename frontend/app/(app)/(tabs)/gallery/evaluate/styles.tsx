@@ -26,6 +26,8 @@ export const styles = StyleSheet.create({
   wheelContainer: {
     flex: 3,
     justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
   },
   leftArrow: {
     justifyContent: "flex-start",

@@ -13,13 +13,19 @@ interface ImageCard {
   imagePhoto: ImageSourcePropType;
   index: number;
   select: number[];
+  task_id: string;
 }
 
-export default function ImageCard({ imagePhoto, index, select }: ImageCard) {
+export default function ImageCard({
+  imagePhoto,
+  index,
+  select,
+  task_id,
+}: ImageCard) {
   const router = useRouter();
 
   const navigateToEvaluate = () => {
-    router.push(`/(app)/evaluate/${index}`);
+    router.push(`/(app)/(tabs)/gallery/evaluate/${index}?task_id=${task_id}`);
   };
 
   return (

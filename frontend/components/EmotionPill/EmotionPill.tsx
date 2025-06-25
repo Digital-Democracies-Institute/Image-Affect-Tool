@@ -88,6 +88,7 @@ export default function EmotionPill({
 
         // Update the current affect with new values
         newAffects[index] = {
+          ...currAffects[index],
           emotion: selectedWord,
           percentage: parseFloat(percentage.toFixed(2)),
           x: pillPosition.x,
@@ -113,6 +114,7 @@ export default function EmotionPill({
 
       // Update the current affect with default values
       newAffects[index] = {
+        ...currAffects[index],
         emotion: word,
         percentage: 0,
         x: pillPosition.x,
@@ -134,7 +136,9 @@ export default function EmotionPill({
         setIsDragging(true);
         // Store current position as offset
         pan.setOffset({
+          // @ts-ignore
           x: pan.x._value,
+          // @ts-ignore
           y: pan.y._value,
         });
         pan.setValue({ x: 0, y: 0 });
@@ -149,7 +153,9 @@ export default function EmotionPill({
         });
 
         // Calculate absolute position for distance checks
+        // @ts-ignore
         const newX = x + pan.x._offset + gestureState.dx;
+        // @ts-ignore
         const newY = y + pan.y._offset + gestureState.dy;
 
         // Update position
@@ -160,7 +166,9 @@ export default function EmotionPill({
       onPanResponderRelease: (_, gestureState) => {
         // Get current position
         setIsDragging(false);
+        // @ts-ignore
         const currentX = x + pan.x._offset + gestureState.dx;
+        // @ts-ignore
         const currentY = y + pan.y._offset + gestureState.dy;
 
         // Check if inside circle
@@ -206,6 +214,7 @@ export default function EmotionPill({
             { scale: isDragging ? 1.5 : 1 },
           ],
         },
+        { cursor: isDragging ? "grabbing" : "grab" } as any,
       ]}
       {...panResponder.panHandlers}
     >
