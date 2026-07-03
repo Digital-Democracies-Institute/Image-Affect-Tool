@@ -26,8 +26,6 @@ curl -X POST http://127.0.0.1/instagram_scroll/api/upload/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE" \
      -F "video=@/path/to/your/video.mp4"
 
-# a good sample to use is here: [REDACTED-SAMPLE-URL]
-
 curl -X GET http://127.0.0.1/instagram_scroll/api/history/ \
      -H "Authorization: Token YOUR_AUTH_TOKEN_HERE"
 

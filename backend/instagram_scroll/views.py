@@ -62,11 +62,15 @@ def upload_success(request):
 @login_required
 def task_history(request):
     tasks = TaskMetadata.objects.all().order_by('-created_at')
+    if not request.user.is_staff:
+        tasks = tasks.filter(user=request.user)
     return render(request, 'instagram_scroll/task_history.html', {'tasks': tasks})
 
 @login_required
 def task_in_progress(request):
     tasks = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')
+    if not request.user.is_staff:
+        tasks = tasks.filter(user=request.user)
     return render(request, 'instagram_scroll/task_in_progress.html', {'tasks': tasks})
 
 
@@ -237,8 +241,18 @@ class UploadVideoAPI(APIView):
 
 class TaskHistoryAPI(generics.ListAPIView):
     serializer_class = TaskMetadataSerializer
-    queryset = TaskMetadata.objects.all().order_by('-created_at')
+
+    def get_queryset(self):
+        qs = TaskMetadata.objects.all().order_by('-created_at')
+        if not self.request.user.is_staff:
+            qs = qs.filter(user=self.request.user)
+        return qs
 
 class TaskInProgressAPI(generics.ListAPIView):
     serializer_class = TaskMetadataSerializer
-    queryset = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')
+
+    def get_queryset(self):
+        qs = TaskMetadata.objects.filter(status='IN_PROGRESS').order_by('-created_at')
+        if not self.request.user.is_staff:
+            qs = qs.filter(user=self.request.user)
+        return qs

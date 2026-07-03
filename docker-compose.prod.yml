@@ -7,6 +7,11 @@ services:
     server:
         environment:
             DEBUG: "False"
+            IS_PRODUCTION: "True"
+    worker:
+        environment:
+            DEBUG: "False"
+            IS_PRODUCTION: "True"
     db:
         ports: []  # not exposing DB port in production
     frontend:

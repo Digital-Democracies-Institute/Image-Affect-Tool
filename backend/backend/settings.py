@@ -19,13 +19,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', os.path.join(BASE_DIR, 'media'))
 MEDIA_URL = '/media/'
 
-IS_PRODUCTION = os.getenv('IS_PRODUCTION', 'False') == 'False'
+IS_PRODUCTION = os.getenv('IS_PRODUCTION', 'False') == 'True'
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '***REMOVED-DJANGO-SECRET-KEY***'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-dev-only-key-set-DJANGO_SECRET_KEY-in-production')
 
 CELERY_BROKER_URL = 'redis://localhost:6379/0'
 CELERY_RESULT_BACKEND = 'redis://localhost:6379/0' 
@@ -44,7 +44,11 @@ LOGIN_REDIRECT_URL = '/instagram_scroll/'
 LOGOUT_REDIRECT_URL = '/login/'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+
+if IS_PRODUCTION:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 ALLOWED_HOSTS = ['localhost:80', 'image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
 
@@ -199,7 +203,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CSRF_TRUSTED_ORIGINS = [
     'https://image-archiver.digitaldemocracies.org',
     # 'https://vigilant-spoon-vj749gxv5pp3754-80.app.github.dev',
-    'http://localhost:8081'
+    'http://localhost:8081',
     'http://localhost'
 ]
 # CSRF_TRUSTED_ORIGINS = [

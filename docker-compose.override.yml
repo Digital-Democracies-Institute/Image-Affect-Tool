@@ -9,4 +9,4 @@ services:
             DEBUG: "True"
     db:
         ports:
-            - "5433:5432"  # exposing DB port for local development
+            - "127.0.0.1:5433:5432"  # exposing DB port for local development only

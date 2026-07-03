@@ -13,3 +13,17 @@ port =
 DJANGO_SUPERUSER_USERNAME=""
 DJANGO_SUPERUSER_PASSWORD=""
 DJANGO_SUPERUSER_EMAIL=""
+
+DJANGO_SECRET_KEY=""
+DEBUG="False"
+IS_PRODUCTION="False"
+
+POSTGRES_NAME="postgres"
+POSTGRES_USER="postgres"
+POSTGRES_PASSWORD=""
+
+MARBLING_USER="admin"
+MARBLING_PASSWORD=""
+
+# OpenAI API key used by marbling-secret (process.env.chatgpt)
+chatgpt=""

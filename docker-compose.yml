@@ -9,6 +9,10 @@ services:
     marbling:
         build:
             dockerfile: ./marbling-secret/Dockerfile
+        environment:
+            MARBLING_USER: "${MARBLING_USER:-admin}"
+            MARBLING_PASSWORD: "${MARBLING_PASSWORD:-}"
+            chatgpt: "${chatgpt:-}"
         ports:
             - 4000:4000
     frontend: 
@@ -38,8 +42,9 @@ services:
         platform: linux/amd64
         restart: always
         image: nginx:1.23-alpine
-        ports:
-            - 80:80
+        # ports are published per-environment: docker-compose.override.yml (dev)
+        # and docker-compose.prod.yml (prod). Compose merges port lists, so
+        # publishing here would leak into production too.
         volumes:
             - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
             - static_volume:/app/backend/static
@@ -67,9 +72,9 @@ services:
             CELERY_RESULT_BACKEND: "redis://redis:6379/0"
             DJANGO_DB: postgresql
             POSTGRES_HOST: db
-            POSTGRES_NAME: postgres
-            POSTGRES_USER: postgres
-            POSTGRES_PASSWORD: postgres
+            POSTGRES_NAME: "${POSTGRES_NAME:-postgres}"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
             POSTGRES_PORT: 5432
             DJANGO_SUPERUSER_USERNAME: "${DJANGO_SUPERUSER_USERNAME}"
             DJANGO_SUPERUSER_PASSWORD: "${DJANGO_SUPERUSER_PASSWORD}"
@@ -99,9 +104,9 @@ services:
             CELERY_RESULT_BACKEND: "redis://redis:6379/0"
             DJANGO_DB: postgresql
             POSTGRES_HOST: db
-            POSTGRES_NAME: postgres
-            POSTGRES_USER: postgres
-            POSTGRES_PASSWORD: postgres
+            POSTGRES_NAME: "${POSTGRES_NAME:-postgres}"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
             POSTGRES_PORT: 5432
             MEDIA_ROOT: /app/backend/media
         networks:
@@ -124,15 +129,13 @@ services:
         volumes:
             - postgres_data:/var/lib/postgresql/data/
         environment:
-            POSTGRES_DB: postgres
-            POSTGRES_USER: postgres
-            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: "${POSTGRES_NAME:-postgres}"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
         networks:
-            - app-network 
+            - app-network
         expose:
             - 5432
-        ports:
-            - 5433:5432
     
 volumes:
     marbling: 
