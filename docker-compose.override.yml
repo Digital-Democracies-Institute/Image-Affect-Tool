@@ -4,9 +4,6 @@ services:
     nginx:
         ports:
             - "80:80"
-    marbling:
-        ports:
-            - "4000:4000"
     frontend:
         ports:
             - "8081:8081"

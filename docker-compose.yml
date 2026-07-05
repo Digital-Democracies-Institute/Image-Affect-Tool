@@ -6,13 +6,6 @@ networks:
 
 
 services:
-    marbling:
-        build:
-            dockerfile: ./marbling-secret/Dockerfile
-        environment:
-            MARBLING_USERNAME: "${MARBLING_USERNAME:-admin}"
-            MARBLING_PASSWORD: "${MARBLING_PASSWORD:-}"
-            OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
     frontend:
         build:
             dockerfile: ./frontend/Dockerfile
@@ -134,7 +127,6 @@ services:
             - 5432
     
 volumes:
-    marbling: 
     frontend:
     static_volume: {}
     postgres_data: {}
