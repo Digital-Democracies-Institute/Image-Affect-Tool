@@ -25,7 +25,7 @@ authors:
     given-names: "Mel"
   - family-names: "Richey"
     given-names: "Chancellor"
-repository-code: "https://github.com/Digital-Democracies-Institute/Image-Affect"
+repository-code: "https://github.com/Digital-Democracies-Institute/Image-Affect-Tool"
 license: MPL-2.0
 version: "1.0.0"
 date-released: "2026-07-04"
