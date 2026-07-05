@@ -1,0 +1,40 @@
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Image-Affect"
+abstract: >-
+  This is a containerized research toolkit for studying emotional responses to
+  social-media feeds. Users can upload screen recordings of their Instagram or Tiktok
+  scroll sessions. A Django/Celery backend extracts, deduplicates, and
+  groups representative frames. Then a participant can annotate emotional "affects" 
+  through a nice Next.js frontend as a seamless phone app. It includes experimental
+  marbling visualizations of the resulting affect data.
+authors:
+  - name: "Digital Democracies Institute, Simon Fraser University"
+    website: "https://digitaldemocracies.org"
+  - family-names: "Canute"
+    given-names: "Matt"
+    email: "mcanute@sfu.ca"
+    affiliation: "Digital Democracies Institute, Simon Fraser University"
+  - family-names: "Burton"
+    given-names: "Anthony"
+  - family-names: "Zibin"
+    given-names: "Eli"
+  - family-names: "Racho"
+    given-names: "Mel"
+  - family-names: "Richey"
+    given-names: "Chancellor"
+repository-code: "https://github.com/Digital-Democracies-Institute/Image-Affect"
+license: MPL-2.0
+version: "1.0.0"
+date-released: "2026-07-04"
+keywords:
+  - social media
+  - Instagram
+  - affect
+  - emotion
+  - media studies
+  - digital methods
+  - screen recording
+  - data visualization
