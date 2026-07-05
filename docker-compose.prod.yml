@@ -3,7 +3,10 @@
 services:
     nginx:
         ports:
-            - "8050:80" # using port 8050 to integrate with the prod server's nginx reverse proxy
+            - "127.0.0.1:8050:80" # loopback-only; the host nginx reverse proxy is the sole public entrypoint
+    marbling:
+        ports:
+            - "127.0.0.1:4000:4000" # loopback-only; reached via the host nginx /marbling/ proxy
     server:
         environment:
             DEBUG: "False"

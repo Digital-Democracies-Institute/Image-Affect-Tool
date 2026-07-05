@@ -10,12 +10,10 @@ services:
         build:
             dockerfile: ./marbling-secret/Dockerfile
         environment:
-            MARBLING_USER: "${MARBLING_USER:-admin}"
+            MARBLING_USERNAME: "${MARBLING_USERNAME:-admin}"
             MARBLING_PASSWORD: "${MARBLING_PASSWORD:-}"
-            chatgpt: "${chatgpt:-}"
-        ports:
-            - 4000:4000
-    frontend: 
+            OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+    frontend:
         build:
             dockerfile: ./frontend/Dockerfile
             context: .
@@ -24,8 +22,6 @@ services:
         environment:
             - NODE_ENV=development
         tty: true
-        ports:
-            - 8081:8081
         volumes:
             # - ./frontend:/opt/frontend/app/web
             # - ./frontend:/opt/frontend/app:delegated

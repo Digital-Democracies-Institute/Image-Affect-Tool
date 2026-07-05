@@ -22,8 +22,8 @@ POSTGRES_NAME="postgres"
 POSTGRES_USER="postgres"
 POSTGRES_PASSWORD=""
 
-MARBLING_USER="admin"
+MARBLING_USERNAME="admin"
 MARBLING_PASSWORD=""
 
-# OpenAI API key used by marbling-secret (process.env.chatgpt)
-chatgpt=""
+# OpenAI API key used by the marbling-secret /chat proxy (server-side only)
+OPENAI_API_KEY=""
