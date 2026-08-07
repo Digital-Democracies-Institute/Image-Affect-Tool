@@ -8,8 +8,7 @@ abstract: >-
   social-media feeds. Users can upload screen recordings of their Instagram or Tiktok
   scroll sessions. A Django/Celery backend extracts, deduplicates, and
   groups representative frames. Then a participant can annotate emotional "affects" 
-  through a nice Next.js frontend as a seamless phone app. It includes experimental
-  marbling visualizations of the resulting affect data.
+  through a nice Next.js frontend as a seamless phone app. 
 authors:
   - name: "Digital Democracies Institute, Simon Fraser University"
     website: "https://digitaldemocracies.org"
@@ -23,6 +22,8 @@ authors:
     given-names: "Eli"
   - family-names: "Racho"
     given-names: "Mel"
+  - family-names: "Fahner"
+    given-names: "Craig"    
   - family-names: "Richey"
     given-names: "Chancellor"
 repository-code: "https://github.com/Digital-Democracies-Institute/Image-Affect-Tool"
