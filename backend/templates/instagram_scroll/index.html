@@ -33,7 +33,7 @@ a:hover {
 
     <h5><a href="/instagram_scroll/upload">Upload a video of your session</a></h5>
     <h5><a href="/instagram_scroll/history">Task History</a></h5>
-    <h5><a href="{% url 'logout' %}">Logout</a></h5>
+    <h5><form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-link p-0 align-baseline">Logout</button></form></h5>
     </div>
 
 </body>

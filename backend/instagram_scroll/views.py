@@ -1,4 +1,5 @@
 import uuid
+from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.core.files.storage import default_storage
 from django.conf import settings
@@ -11,9 +12,15 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 
 from .forms import VideoUploadForm
-from .tasks import process_video
 from .models import TaskMetadata, RegistrationToken
+from backend import celery_app
 import os
+
+
+def enqueue_process_video(*args):
+    """Queue the video-processing task by name. The web server then never imports the task
+    module (and with it torch and OpenCV); only the Celery worker loads it."""
+    return celery_app.send_task("instagram_scroll.tasks.process_video", args=list(args))
 
 from .serializers import UserSerializer, TaskMetadataSerializer
 
@@ -33,19 +40,31 @@ from django.http import JsonResponse
 
 @login_required
 def upload_video(request):
-    username = request.GET.get('user', 'demo')
+    # the upload belongs to the logged-in account (this used to come from a ?user= URL parameter)
+    username = request.user.username
     if request.method == 'POST':
         form = VideoUploadForm(request.POST, request.FILES)
         if form.is_valid():
+            # same per-user limit as the app's upload API
+            if TaskMetadata.objects.filter(user=request.user).count() >= 10:
+                form.add_error(None, "You've reached our upload limit of 10 videos.")
+                return render(request, 'instagram_scroll/upload_video.html', {'form': form, 'username': username})
             video = request.FILES['video']
             fs = FileSystemStorage(location=settings.MEDIA_ROOT)
             filename = fs.save(video.name, video)
             full_file_path = os.path.join(settings.MEDIA_ROOT, filename)
-            print(f"File saved at: {full_file_path}")  # Debug print
-            print(f"File exists: {os.path.exists(full_file_path)}")
-            print(f"File size: {os.path.getsize(full_file_path)}")
-            print(f"Contents of MEDIA_ROOT: {os.listdir(settings.MEDIA_ROOT)}")
-            process_video.delay(full_file_path, username)
+            # record the session first, as the upload API does: the task needs its id
+            task = TaskMetadata.objects.create(
+                user=request.user,
+                username=username,
+                video_filename=filename,
+                file_size=video.size,
+                status="uploaded",
+                task_id=str(uuid.uuid4())
+            )
+            async_res = enqueue_process_video(full_file_path, username, task.id)
+            task.task_id = async_res.id
+            task.save(update_fields=["task_id"])
             return redirect('task_history')
     else:
         form = VideoUploadForm()
@@ -123,9 +142,9 @@ class RegisterAPI(generics.GenericAPIView):
             try:
                 token = RegistrationToken.objects.get(token=token_value)
                 if not token.is_valid():
-                    return Response({"error": "Token is invalid, expired, or revoked"})
+                    return Response({"error": "Token is invalid, expired, or revoked"}, status=400)
                 user_should_be_active = True
-            except RegistrationToken.DoesNotExist:
+            except (RegistrationToken.DoesNotExist, ValidationError):  # ValidationError: not a UUID
                 return Response({"error": "Token is invalid"}, status=400)
 
 
@@ -138,6 +157,7 @@ class RegisterAPI(generics.GenericAPIView):
         # mark token as used if it was valid
         if token_value and user_should_be_active:
             token.times_used += 1
+            token.used_by.add(user)
             token.save()
             # login(request, user)
 
@@ -231,7 +251,7 @@ class UploadVideoAPI(APIView):
             task_id=str(uuid.uuid4())
         )
 
-        async_res = process_video.delay(full_file_path, request.user.username, task.id)
+        async_res = enqueue_process_video(full_file_path, request.user.username, task.id)
         
         # grabbing real uuid
         task.task_id = async_res.id

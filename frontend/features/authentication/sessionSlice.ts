@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RootState } from "./store";
+import { login, logout } from "./authSlice";
 
 export type Affect = {
   id: number;
@@ -61,6 +62,12 @@ export const sessionSlice = createSlice({
       const { index, affects } = action.payload;
       state.sessionImages[index].affects = affects;
     },
+  },
+  // The cached sessions (signed image links, affects) belong to whoever was signed in. Forget them
+  // whenever anyone signs in or out, so a shared browser never shows the previous person's images.
+  // (Reset here rather than outside the slice, so redux-persist also clears the stored copy.)
+  extraReducers: (builder) => {
+    builder.addCase(login, () => initialState).addCase(logout, () => initialState);
   },
 });
 

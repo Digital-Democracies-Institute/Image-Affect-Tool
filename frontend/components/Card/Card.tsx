@@ -4,6 +4,7 @@ import { styles } from "./styles";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import { faPlay } from "@fortawesome/free-solid-svg-icons";
 import DeleteSessionButton from "@/components/DeleteSessionButton/DeleteSessionButton";
+import DownloadSessionButton from "@/components/DownloadSessionButton/DownloadSessionButton";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectAuth } from "@/features/authentication/authSlice";
@@ -183,6 +184,9 @@ export default function Card({
           )}
         </View>
         {taskId && <DeleteSessionButton taskId={taskId} />}
+        {taskId && status === "COMPLETED" && (
+          <DownloadSessionButton taskId={taskId} />
+        )}
       </View>
       <View style={styles.cardHeader}>
         <Text style={styles.cardHeaderText}>{formattedDate}</Text>

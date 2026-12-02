@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login
 from django.http import HttpResponseBadRequest
+from django.core.exceptions import ValidationError
 from .models import RegistrationToken
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
@@ -53,6 +54,7 @@ def register_with_token(request):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
+    token_value = data.get("token")
     if not token_value:
         return JsonResponse({"error": "Invalid or missing token"}, status=400)
 
@@ -60,7 +62,7 @@ def register_with_token(request):
         token = RegistrationToken.objects.get(token=token_value)
         if not token.is_valid():
             return JsonResponse({"error": "Token is invalid, expired, or revoked"}, status=400)
-    except RegistrationToken.DoesNotExist:
+    except (RegistrationToken.DoesNotExist, ValidationError):  # ValidationError: not a UUID
         return JsonResponse({"error": "Invalid or expired token"}, status=400)
 
     form_data = {
@@ -74,21 +76,18 @@ def register_with_token(request):
 
     # Create the user
     form = CustomUserCreationForm(form_data)
-    print(form)
     if form.is_valid():
-        user = form.save(activate=True)
+        user = form.save(commit=False)
+        user.is_active = True  # a valid token approves the account straight away
+        user.save()
 
+        # is_valid() compares times_used with usage_limit, so counting the use is enough
         token.times_used += 1
-        if token.usage_limit and token.times_used >=   token.usage_limit:
-            token.used = True
-
         token.used_by.add(user)
         token.save()
 
         login(request, user)
 
-        return render(request, 'registration/register.html', {'form': form})
+        return JsonResponse({"message": "User registered successfully", "username": user.username}, status=201)
 
-        # return JsonResponse({"message": "User registered successfully", "username": user.username}, status=201)
-    
     return JsonResponse({"error": form.errors}, status=400)

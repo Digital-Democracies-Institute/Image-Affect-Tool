@@ -28,8 +28,10 @@ from django.utils import timezone
 import time
 
 from django.contrib.auth.models import User
+from image_affect import object_storage
 from image_affect.models import UserImage, ImageAffect
 from .models import TaskMetadata
+from .constants import FRAME_RATE
 
 # Set the start method for multiprocessing to 'spawn'
 multiprocessing.set_start_method('spawn', force=True)
@@ -113,33 +115,14 @@ def process_video(self, file_path, username, metadata_pk):
     os.makedirs(cropped_folder, exist_ok=True)
 
     # 1. Extract frames
-    extract_frames(local_video_path, frames_folder, frame_rate=10)
+    extract_frames(local_video_path, frames_folder, frame_rate=FRAME_RATE)
 
-    # Collect frame paths
-    file_list = os.listdir(frames_folder)
-    gray_images = []
-    images = []
-    for file in file_list:
-        if file.lower().endswith((".jpg", ".jpeg", ".png")):
-            img_gray = cv2.imread(os.path.join(frames_folder, file), cv2.IMREAD_GRAYSCALE)
-            gray_images.append(img_gray)
-            img_color = cv2.imread(os.path.join(frames_folder, file))
-            images.append(img_color)
-
-    
-    mode = detect_background_mode(file_list[0])
-    light_bg = True if mode == "light" else False
-
-    # 2. Additional binary thresholds (not strictly necessary if you only rely on find_image_boundaries)
-    img_bin = []
-    for image in gray_images:
-        blur = cv2.GaussianBlur(image, (7, 7), 0)
-        t_img = cv2.adaptiveThreshold(
-            blur, 255,
-            cv2.ADAPTIVE_THRESH_MEAN_C,
-            cv2.THRESH_BINARY_INV, 21, 9
-        )
-        img_bin.append(t_img)
+    # Frames stay on disk; each step below reads one frame at a time (the previous version also
+    # loaded every frame into memory three times over, ~10 MB per frame, and never used those copies)
+    frame_paths = sorted(glob.glob(os.path.join(frames_folder, "*.png")), key=extract_number_f)
+    mode = detect_background_mode(frame_paths)
+    light_bg = mode == "light"
+    print(f"Background mode: {mode} (crops look for {'white' if light_bg else 'black'} rows)")
 
     print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} - Creating Crops")
 
@@ -165,7 +148,11 @@ def process_video(self, file_path, username, metadata_pk):
         hval = calculate_image_hash(img_path)
         image_hashes.setdefault(hval, []).append(img_path)
 
+    # Frame map for the on-screen time: the frame kept for each hash stands for every frame that
+    # had that hash, wherever it was in the video (cropped_image_N comes from video frame N)
+    frames_represented = {}
     for hval, paths in image_hashes.items():
+        frames_represented[paths[0]] = [extract_number_c(p) for p in paths]
         if len(paths) > 1:
             for dup_path in paths[1:]:
                 try:
@@ -198,7 +185,13 @@ def process_video(self, file_path, username, metadata_pk):
     # 7. **Save a single PNG** (the median image) per group
     print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} - Saving single PNGs")
     final_image_list = []
+    total_on_screen = 0.0
     for index, group in enumerate(image_groups):
+        # Every video frame this image stands for: its group plus their deleted hash duplicates
+        group_frames = {n for p in group for n in frames_represented.get(p, [extract_number_c(p)])}
+        on_screen = estimate_on_screen_time(group_frames, FRAME_RATE)
+        total_on_screen += on_screen["duration_seconds"] or 0.0
+
         # Always pick the median frame
         middle_idx = len(group) // 2
         representative_path = group[middle_idx]
@@ -208,7 +201,12 @@ def process_video(self, file_path, username, metadata_pk):
         image_name = f"{task_id}-{index+1}"
         image.save(output_png_path)
 
-        if settings.IS_PRODUCTION:
+        if object_storage.enabled():
+            owner_id = User.objects.get(username=username).pk
+            image_url = object_storage.upload(
+                output_png_path, f"user-{owner_id}/{task_id}/{index+1}.png"
+            )
+        elif settings.IS_PRODUCTION:
             s3_client.upload_file(
                 output_png_path,
                 s3_bucket_name,
@@ -223,11 +221,13 @@ def process_video(self, file_path, username, metadata_pk):
         UserImage.objects.create(
             user=User.objects.get(username=username),
             scroll_session=TaskMetadata.objects.get(task_id=task_id),
-            image_url=image_url
+            image_url=image_url,
+            **on_screen
         )
         final_image_list.append(output_png_path)
 
-    print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} - Done")
+    print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} - Done; "
+          f"on-screen time of the {len(final_image_list)} images adds up to {total_on_screen:.1f} s")
     # Save final list to CSV
     df = pd.DataFrame(final_image_list, columns=["image_path"])
     df.to_csv(os.path.join(images_folder, "final_images.csv"), index=False)
@@ -246,28 +246,30 @@ def process_video(self, file_path, username, metadata_pk):
     shutil.rmtree(frames_folder)
     shutil.rmtree(images_folder)
 
-def detect_background_mode(frame_path, white_thresh=240, black_thresh=15, sample_rows=10):
+def detect_background_mode(frame_paths, sample_rows=10, max_frames=9):
     """
-    Takes a single frame and returns 'light' if its top/bottom strips are mostly white,
-    'dark'  if they are mostly black, otherwise 'unknown'.
+    Decides whether the recording shows the app in light or dark mode from the app's borders:
+    the top and bottom strips of the screen (status bar, app header, tab bar), which are drawn in
+    the app's background colour. Medians ignore the icons and text in those strips; several frames
+    are sampled so a passing banner can't decide it; per frame the brighter strip counts, so a
+    black Android navigation bar under a light-mode app still reads as light.
+    Returns 'light' or 'dark', or 'unknown' if no frame could be read. Full-screen apps such as
+    TikTok have no such borders, so there the answer is arbitrary.
     """
-    img = cv2.imread(frame_path, cv2.IMREAD_GRAYSCALE)
-    if img is None:
+    if not frame_paths:
         return "unknown"
-
-    h, w = img.shape
-    # Sample a few pixel rows from very top and very bottom
-    rows_to_sample = list(range(sample_rows)) + list(range(h - sample_rows, h))
-    strip = img[rows_to_sample, :]          # shape: (2*sample_rows, w)
-
-    mean_pix = strip.mean()
-
-    if mean_pix >= white_thresh:
-        return "light"
-    elif mean_pix <= black_thresh:
-        return "dark"
-    else:
+    step = max(1, len(frame_paths) // max_frames)
+    brightness = []
+    for path in frame_paths[::step][:max_frames]:
+        img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            continue
+        top = float(np.median(img[:sample_rows, :]))
+        bottom = float(np.median(img[-sample_rows:, :]))
+        brightness.append(max(top, bottom))
+    if not brightness:
         return "unknown"
+    return "light" if float(np.median(brightness)) >= 128 else "dark"
 
 def extract_frames(video_path, output_folder, frame_rate=2):
     """
@@ -361,6 +363,28 @@ def crop_to_smallest_common_size(image_filenames):
     return cropped_images
 
 
+def estimate_on_screen_time(frame_numbers, frame_rate):
+    """Approximate on-screen time of one saved image.
+
+    frame_numbers: the sampled video frames the image stands for (its similarity group plus the
+    frames deleted as exact perceptual-hash duplicates of them). Frame N covers the video from
+    (N-1)/frame_rate to N/frame_rate seconds.
+
+    duration_seconds counts those frames, so it is the total time on screen even when the person
+    scrolled away and came back (hash duplicates are found anywhere in the video). Frames dropped
+    as too small (mostly mid-scroll) count for no image, so the durations of a session add up to
+    at most the video length. first/last_seen_seconds are the first and last moment the image
+    was on screen.
+    """
+    if not frame_numbers:
+        return {"duration_seconds": None, "first_seen_seconds": None, "last_seen_seconds": None}
+    return {
+        "duration_seconds": round(len(frame_numbers) / frame_rate, 2),
+        "first_seen_seconds": round((min(frame_numbers) - 1) / frame_rate, 2),
+        "last_seen_seconds": round(max(frame_numbers) / frame_rate, 2),
+    }
+
+
 def get_feature_vector(image_path, model, preprocess):
     image = Image.open(image_path)
     image = preprocess(image).unsqueeze(0)
@@ -369,24 +393,19 @@ def get_feature_vector(image_path, model, preprocess):
     return features.squeeze().numpy()
 
 
-def calculate_similarity(image_path1, image_path2, model, preprocess):
-    vec1 = get_feature_vector(image_path1, model, preprocess)
-    vec2 = get_feature_vector(image_path2, model, preprocess)
-
-    sim = torch.nn.functional.cosine_similarity(
-        torch.tensor(vec1).unsqueeze(0),
-        torch.tensor(vec2).unsqueeze(0)
-    )
-    return sim.item()
-
-
 def calculate_similarities_for_pairs(image_paths_array, model, preprocess):
+    """Cosine similarity of each frame with the next one.
+
+    Each frame's feature vector is computed once and reused for both pairs it belongs to
+    (computing it per pair did every ResNet pass twice). The results are the same.
+    """
     similarities = []
-    for i in range(len(image_paths_array) - 1):
-        path1 = image_paths_array[i]
-        path2 = image_paths_array[i + 1]
-        similarity = calculate_similarity(path1, path2, model, preprocess)
-        similarities.append(similarity)
+    previous = None
+    for path in image_paths_array:
+        current = torch.tensor(get_feature_vector(path, model, preprocess)).unsqueeze(0)
+        if previous is not None:
+            similarities.append(torch.nn.functional.cosine_similarity(previous, current).item())
+        previous = current
     return similarities
 
 

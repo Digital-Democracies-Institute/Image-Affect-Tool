@@ -1,5 +1,7 @@
 from django.contrib import admin
+from django.contrib.admin import helpers
 from django.contrib.auth.admin import UserAdmin
+from django.http import HttpResponseRedirect
 from django.contrib.auth.models import User
 from .models import RegistrationToken
 from django.core.files.base import ContentFile
@@ -51,15 +53,25 @@ class RegistrationTokenAdmin(admin.ModelAdmin):
 
     def generate_tokens(self, request, queryset):
         count = 5 # default generates 5 tokens
-        tokens = [str(uuid.uuid4()) for _ in range(count)]
 
-        # create tokens and mark them as initially inactive
-        for token in tokens:
-            RegistrationToken.objects.create(token=token, used=False)
+        # the model fills in a random UUID; give each new token its sign-up QR code
+        for _ in range(count):
+            token = RegistrationToken.objects.create()
+            token.generate_qr_code()
 
         self.message_user(request, f'{count} tokens generated.')
 
     generate_tokens.short_description = "Generate new tokens"
+
+    def changelist_view(self, request, extra_context=None):
+        # "Generate new tokens" doesn't use the selected rows, so let it run with none selected
+        # (Django otherwise refuses any action until at least one row is ticked)
+        if (request.method == "POST" and request.POST.get("action") == "generate_tokens"
+                and not request.POST.getlist(helpers.ACTION_CHECKBOX_NAME)
+                and self.has_add_permission(request)):
+            self.generate_tokens(request, RegistrationToken.objects.none())
+            return HttpResponseRedirect(request.get_full_path())
+        return super().changelist_view(request, extra_context)
 
 class TaskMetadataAdmin(admin.ModelAdmin):
     list_display = ("task_id", "status", "created_at", "file_size", "user")

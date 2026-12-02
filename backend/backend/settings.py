@@ -42,6 +42,13 @@ CELERY_TIMEZONE = 'UTC'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60
 
+# Private image storage in a Swift container (Arbutus object store); see
+# image_affect/object_storage.py. When both are set, processed images go there
+# instead of S3, and the API returns signed links that expire.
+SWIFT_CONTAINER_URL = os.environ.get('SWIFT_CONTAINER_URL', '')
+SWIFT_TEMPURL_KEY = os.environ.get('SWIFT_TEMPURL_KEY', '')
+IMAGE_URL_TTL_SECONDS = int(os.environ.get('IMAGE_URL_TTL_SECONDS', str(6 * 60 * 60)))
+
 
 # for login 
 LOGIN_URL = '/login/'
@@ -54,8 +61,12 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 if IS_PRODUCTION:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Production sits behind the host nginx (TLS) and the compose nginx, which pass on
+    # X-Forwarded-Proto; the host nginx always overwrites it, so clients cannot fake it.
+    # Django then treats requests as HTTPS (including its stricter HTTPS CSRF checks).
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-ALLOWED_HOSTS = ['localhost:80', 'image-archiver.digitaldemocracies.org','206.12.101.117','206.12.97.183', 'localhost', '127.0.0.1', '[::1]']
+ALLOWED_HOSTS = ['localhost:80', 'image-archiver.digitaldemocracies.org', 'localhost', '127.0.0.1', '[::1]']
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1073741824 # 1GB
 

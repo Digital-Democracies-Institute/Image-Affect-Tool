@@ -5,8 +5,13 @@ from django.utils.html import mark_safe
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.files.storage import FileSystemStorage
+import logging
 import qrcode
 import os
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
+logger = logging.getLogger(__name__)
 
 qrcode_storage = FileSystemStorage(location=os.path.join(settings.MEDIA_ROOT, "qrcodes"))
 
@@ -68,3 +73,17 @@ class RegistrationToken(models.Model):
         return f"{self.token} ({self.times_used}/{self.usage_limit})" + \
                (" - Revoked" if self.revoked else "") + \
                (f" - Expires {self.expires_at}" if self.expires_at else "")
+
+
+@receiver(post_delete, sender=TaskMetadata)
+def delete_uploaded_video(sender, instance, **kwargs):
+    """When a scroll session is deleted, delete its raw uploaded video from MEDIA_ROOT too."""
+    name = os.path.basename(instance.video_filename or "")
+    if not name:
+        return
+    try:
+        os.remove(os.path.join(settings.MEDIA_ROOT, name))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        logger.exception("Could not delete uploaded video %s", name)

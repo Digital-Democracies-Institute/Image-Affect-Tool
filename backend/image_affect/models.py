@@ -1,7 +1,14 @@
+import logging
+
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.contrib.postgres.fields import JSONField
 from django.conf import settings
 from instagram_scroll.models import TaskMetadata
+from . import object_storage
+
+logger = logging.getLogger(__name__)
 
 
 class UserImage(models.Model):
@@ -20,6 +27,18 @@ class UserImage(models.Model):
         null=True, 
         blank=True,
         help_text="Cached version of affects for quick loading. Format: {'emotion': {'percentage': float, 'x': float, 'y': float}}"
+    )
+    # Approximate on-screen time in the recording, from the frame map in tasks.process_video.
+    # Empty for images processed before these were recorded.
+    duration_seconds = models.FloatField(
+        null=True, blank=True,
+        help_text="Approximate time this image was on screen (sampled frames it stands for / frame rate)"
+    )
+    first_seen_seconds = models.FloatField(
+        null=True, blank=True, help_text="Time in the video when this image first appears"
+    )
+    last_seen_seconds = models.FloatField(
+        null=True, blank=True, help_text="Time in the video when this image last appears"
     )
     created_at = models.DateTimeField(auto_now_add=True)
     modified_at = models.DateTimeField(auto_now=True)
@@ -88,3 +107,14 @@ class ImageAffect(models.Model):
             models.Index(fields=['emotion', 'percentage']),
         ]
         unique_together = ['image', 'emotion']
+
+
+@receiver(post_delete, sender=UserImage)
+def delete_stored_image(sender, instance, **kwargs):
+    """Delete the stored image file when its record is deleted. This also runs
+    when a whole scroll session or user account is deleted (cascade)."""
+    if object_storage.is_stored_here(instance.image_url):
+        try:
+            object_storage.delete(instance.image_url)
+        except Exception:
+            logger.exception("Could not delete stored image %s", instance.image_url)

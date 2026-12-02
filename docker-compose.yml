@@ -29,8 +29,10 @@ services:
             disable: true
     nginx:
         platform: linux/amd64
+        security_opt:
+            - no-new-privileges:true   # no process can gain privileges via setuid binaries
         restart: always
-        image: nginx:1.23-alpine
+        image: nginx:1.30.7-alpine
         # ports are published per-environment: docker-compose.override.yml (dev)
         # and docker-compose.prod.yml (prod). Compose merges port lists, so
         # publishing here would leak into production too.
@@ -42,6 +44,8 @@ services:
             - app-network
     server:
         platform: linux/amd64
+        security_opt:
+            - no-new-privileges:true   # no process can gain privileges via setuid binaries
         restart: unless-stopped
         build:
             context: .
@@ -76,6 +80,8 @@ services:
             - redis
     worker:
         platform: linux/amd64
+        security_opt:
+            - no-new-privileges:true   # no process can gain privileges via setuid binaries
         restart: unless-stopped
         build:
             context: .
@@ -105,18 +111,24 @@ services:
             - redis
     redis:
         platform: linux/amd64
+        security_opt:
+            - no-new-privileges:true   # no process can gain privileges via setuid binaries
         restart: unless-stopped
-        image: redis:7.0.5-alpine 
+        image: redis:8.10.1-alpine
         expose:
             - 6379
         networks:
             - app-network
     db:
         platform: linux/amd64
-        image: postgres:13.0-alpine
+        security_opt:
+            - no-new-privileges:true   # no process can gain privileges via setuid binaries
+        image: postgres:18.7-alpine
         restart: unless-stopped
         volumes:
-            - postgres_data:/var/lib/postgresql/data/
+            # Postgres 18+ images keep data in /var/lib/postgresql/<major>/docker, so the volume
+            # mounts the parent directory (a fresh volume: Postgres 13 data cannot be reused in place)
+            - postgres18_data:/var/lib/postgresql
         environment:
             POSTGRES_DB: "${POSTGRES_NAME:-postgres}"
             POSTGRES_USER: "${POSTGRES_USER:-postgres}"
@@ -129,7 +141,7 @@ services:
 volumes:
     frontend:
     static_volume: {}
-    postgres_data: {}
+    postgres18_data: {}
     media_volume:
         name: df-digital-tool-containers_media_volume
     notused:

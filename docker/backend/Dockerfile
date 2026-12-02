@@ -1,4 +1,4 @@
-FROM python:3.9.7
+FROM python:3.12-bookworm
 
 # RUN apk update
 # RUN apk --no-cache add linux-headers gcc g++ gfortran openblas-dev cmake make geos-dev
@@ -9,13 +9,13 @@ WORKDIR /app
 
 RUN pip install --upgrade pip wheel
 
-RUN pip install gunicorn
-RUN pip install torch torchvision -f https://download.pytorch.org/whl/torch_stable.html
-RUN pip install shapely
-RUN pip install opencv-python
+# CPU-only builds: the server has no GPU, and the CUDA wheels add several GB of unused libraries.
+# Pinned here because these +cpu builds come from the PyTorch index, not PyPI; their dependencies
+# are pinned in requirements.txt (hence --no-deps).
+RUN pip install --no-deps torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 
 ADD ./requirements.txt /app/
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt && pip check
 
 ADD ./backend /app/backend
 ADD ./docker /app/docker

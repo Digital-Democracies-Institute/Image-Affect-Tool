@@ -13,6 +13,7 @@ import axios from "axios";
 import { router } from "expo-router";
 import { useSelector } from "react-redux";
 import { selectAuth } from "@/features/authentication/authSlice";
+import config from "../../../config";
 
 // components
 import Header from "@/components/Header/Header";
@@ -30,7 +31,7 @@ export default function ImageContainerScreen() {
     const getImageWalls = async () => {
       try {
         const res = await axios.get(
-          `http://127.0.0.1/image_affect/api/scroll-sessions/`,
+          `${config.apiBaseUrl}/image_affect/api/scroll-sessions/`,
           { headers: { Authorization: `Token ${token}` } },
         );
         console.log(res.data);
